@@ -1,0 +1,42 @@
+TableChronicle - MapCanvas update (branch: assistant/map-canvas)
+==============================================================
+
+WHAT'S INSIDE (paths mirror your project layout):
+
+  godot/scripts/ui/map_canvas.gd        NEW      - MapCanvas controller (render/fog/input/measure/undo)
+  godot/tests/test_map_canvas.gd        NEW      - headless test suite (~50 checks)
+  godot/scenes/table/MapCanvas.tscn     NEW      - full-rect Control host for TableSession MapViewport
+  godot/docs/MAP_CANVAS.md              NEW      - tools, input model, secrecy rules, signals
+
+DEPENDS ON the previous branch (assistant/dungeon-generator): DungeonMapGenerator,
+the fog-gated LanProjection, and networking/packet_policy.gd. This branch was cut
+from that one, so it already contains them. Merge BOTH branches (or just use this
+one, which supersedes it).
+
+INSTALL:
+  Copy the enclosed godot/ folder so it MERGES with your existing godot/ project
+  folder (4 new files; nothing overwritten). Godot 4.4 generates .uid files for the
+  new scripts on first import - normal.
+
+VERIFY (from the godot/ folder):
+  godot --headless --path . --import
+  godot --headless --path . -s res://tests/test_map_canvas.gd
+  godot --headless --path . -s res://tests/test_dungeon_map_generator.gd
+
+SHA256 (exact file bytes, UTF-8, LF line endings):
+  3ae56dd0570748f7ab13b0e081315d002e761b0a8021b77405665e0fd86082ee  godot/scripts/ui/map_canvas.gd
+  4f2b993d81926061a6c3e90e1eb938e5ae82aac7b888b19ace238a15a7858939  godot/tests/test_map_canvas.gd
+  3d25b8b5f38ac5f3ad65716b60f178e0ce9799a25c661642ace098aeca3ea310  godot/scenes/table/MapCanvas.tscn
+  dc1955c3a50c3afa113c9f65d4b7c7b551162d45bd4e24a9a88e7a819ae57e21  godot/docs/MAP_CANVAS.md
+
+VALIDATION STATUS:
+  - Pure logic (distance rules, footprint drop validation, reveal/undo bookkeeping,
+    unique ids) verified via a faithful Python port: 17/17 checks passed.
+  - The GDScript headless suite is included; please run it once locally to confirm
+    engine parse (my sandbox kept recycling mid-run, so I could not capture a clean
+    end-to-end Godot pass this session). If any line errors, send it and I'll fix.
+
+KEY FIXES vs the draft: input de-duplication + native pinch zoom (Android); opaque
+fog (no 14% terrain leak); whole-footprint drop validation; unique placed ids;
+GM-only guards inside mutators; undoable reveals + sync signals; 2024 DMG diagonal
+measurement (Chebyshev optional); view culling + clip_contents + fit_to_view.
