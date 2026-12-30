@@ -1,0 +1,39 @@
+TableChronicle - GDScript parse fixes (branch: assistant/parse-fixes)
+===================================================================
+
+Fixes the parse errors reported by Godot 4.4.1 on Windows. 4 files MODIFIED,
+nothing added or deleted. Merge this branch into main, then re-import.
+
+ROOT CAUSES
+  1. 'var dirs := [Vector2i(...), ...]' infers Array (NOT Array[Vector2i]), so the
+     for-loop variable is Variant and 'cell.x + d.x' has no inferable type -> := fails.
+     Fix: annotate as 'var dirs: Array[Vector2i] = [...]' and give nx/ny explicit int.
+  2. 'grid[y][x]' on an untyped Array is Variant; comparing it directly left horiz/vert
+     untypeable. Fix: int(...) cast before comparison.
+  3. 'pass' is a RESERVED GDScript keyword and cannot be a variable name.
+     Fix: renamed to 'mp' in test_scenario_registry.gd.
+
+FILES
+  godot/scripts/map/dungeon_map_generator.gd
+  godot/tests/test_dungeon_map_generator.gd
+  godot/tests/test_map_canvas.gd
+  godot/tests/test_scenario_registry.gd
+
+The scenario_registry.gd / test_map_canvas.gd failures in your log were CASCADE
+errors ('Failed to compile depended scripts') - they clear once the generator parses.
+MapCanvas, ScenarioRegistry and LanProjection needed NO changes.
+
+'Unable to open Android build-tools directory' is harmless: the Android export preset
+exists but no Android SDK is installed. Ignore it for headless tests.
+
+VERIFY (PowerShell, from the godot/ folder)
+  & "C:\Godot\Godot_v4.4.1-stable_win64_console.exe" --headless --path . --import
+  & "C:\Godot\Godot_v4.4.1-stable_win64_console.exe" --headless --path . -s res://tests/test_dungeon_map_generator.gd
+  & "C:\Godot\Godot_v4.4.1-stable_win64_console.exe" --headless --path . -s res://tests/test_map_canvas.gd
+  & "C:\Godot\Godot_v4.4.1-stable_win64_console.exe" --headless --path . -s res://tests/test_scenario_registry.gd
+
+SHA256 (exact bytes, UTF-8, LF)
+  76c8383a91587e2eb1bf655e498cf605f1235d37480f1cf28e55e1b61dafd616  godot/scripts/map/dungeon_map_generator.gd
+  40dd74d816373b10f08d9e8ee6088b2db06fdf8e07952f1544375250671647df  godot/tests/test_dungeon_map_generator.gd
+  a6a4451074ff809374e6b9e1e2a055494865020a9756657377cd21ef93bd098c  godot/tests/test_map_canvas.gd
+  8fd43ff2933fdea3eb12ce6fd13c8747bb2bbd39b3c3729628983b6a6598bce2  godot/tests/test_scenario_registry.gd
