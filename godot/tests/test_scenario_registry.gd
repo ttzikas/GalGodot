@@ -49,10 +49,11 @@ func _manifest_audio_ids(section_key: String) -> Array:
 	var section: Dictionary = (parsed as Dictionary).get(section_key, {})
 	for item in section.get("items", []):
 		if item is Dictionary:
-			for k in ["file", "filename", "path", "id", "name"]:
-				if (item as Dictionary).has(k):
-					out.append(str((item as Dictionary)[k]).get_basename())
-					break
+			var d: Dictionary = item
+			if d.has("name"):
+				out.append(str(d["name"]).get_file().get_basename())
+			elif d.has("res"):
+				out.append(str(d["res"]).get_file().get_basename())
 	return out
 
 
