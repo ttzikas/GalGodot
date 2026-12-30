@@ -454,13 +454,13 @@ static func _carve_maze(
 	grid[start.y][start.x] = TileType.FLOOR_STONE
 	region_grid[start.y][start.x] = region_id
 
-	var dirs := [Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2), Vector2i(-2, 0)]
+	var dirs: Array[Vector2i] = [Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2), Vector2i(-2, 0)]
 	while not stack.is_empty():
 		var cell: Vector2i = stack.back()
 		var candidates: Array[Vector2i] = []
 		for d in dirs:
-			var nx := cell.x + d.x
-			var ny := cell.y + d.y
+			var nx: int = cell.x + d.x
+			var ny: int = cell.y + d.y
 			if ny > 0 and ny < grid.size() - 1 and nx > 0 and nx < grid[0].size() - 1:
 				if grid[ny][nx] == TileType.WALL:
 					candidates.append(d)
@@ -491,10 +491,10 @@ static func _find_connectors(grid: Array, region_grid: Array, width: int, height
 
 static func _adjacent_regions(region_grid: Array, pos: Vector2i, width: int, height: int) -> Array[int]:
 	var found := {}
-	var offsets := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var offsets: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for o in offsets:
-		var nx := pos.x + o.x
-		var ny := pos.y + o.y
+		var nx: int = pos.x + o.x
+		var ny: int = pos.y + o.y
 		if nx >= 0 and ny >= 0 and nx < width and ny < height:
 			var r := int(region_grid[ny][nx])
 			if r > 0:
@@ -514,8 +514,8 @@ static func _find_root(parent: Dictionary, x: int) -> int:
 
 
 static func _is_valid_loop_connector(grid: Array, pos: Vector2i) -> bool:
-	var horiz := grid[pos.y][pos.x - 1] != TileType.WALL and grid[pos.y][pos.x + 1] != TileType.WALL
-	var vert := grid[pos.y - 1][pos.x] != TileType.WALL and grid[pos.y + 1][pos.x] != TileType.WALL
+	var horiz := int(grid[pos.y][pos.x - 1]) != TileType.WALL and int(grid[pos.y][pos.x + 1]) != TileType.WALL
+	var vert := int(grid[pos.y - 1][pos.x]) != TileType.WALL and int(grid[pos.y + 1][pos.x]) != TileType.WALL
 	return horiz != vert
 
 
@@ -535,13 +535,13 @@ static func _farthest_walkable(grid: Array, width: int, height: int, origin: Vec
 	dist["%d,%d" % [origin.x, origin.y]] = 0
 	var far := origin
 	var far_d := 0
-	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	while not queue.is_empty():
 		var cur: Vector2i = queue.pop_front()
 		var cd := int(dist["%d,%d" % [cur.x, cur.y]])
 		for d in dirs:
-			var nx := cur.x + d.x
-			var ny := cur.y + d.y
+			var nx: int = cur.x + d.x
+			var ny: int = cur.y + d.y
 			if nx < 0 or ny < 0 or nx >= width or ny >= height:
 				continue
 			var key := "%d,%d" % [nx, ny]
@@ -566,7 +566,7 @@ static func _build_room_mask(rooms: Array, width: int, height: int) -> Array:
 
 
 static func _adjacent_to_door_or_stairs(grid: Array, x: int, y: int) -> bool:
-	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d in dirs:
 		var t := int(grid[y + d.y][x + d.x])
 		if t == TileType.DOOR or t == TileType.STAIRS_DOWN:
@@ -615,7 +615,7 @@ static func _collect_dead_ends(grid: Array, room_mask: Array, width: int, height
 
 static func _open_neighbor_count(grid: Array, x: int, y: int) -> int:
 	var count := 0
-	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d in dirs:
 		if is_walkable(int(grid[y + d.y][x + d.x])):
 			count += 1
