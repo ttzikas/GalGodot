@@ -1,0 +1,34 @@
+TableChronicle - dungeon generator update (branch: assistant/dungeon-generator)
+==============================================================================
+
+WHAT'S INSIDE (paths mirror your project layout):
+
+  godot/scripts/map/dungeon_map_generator.gd   NEW      - DungeonMapGenerator (generate + to_map_state)
+  godot/tests/test_dungeon_map_generator.gd    NEW      - headless test suite (~60 checks)
+  godot/scripts/net/lan_projection.gd          REPLACE  - fog-gated terrain/lights in project_map_for_players()
+                                                          (rest of the file is unchanged)
+  TableChronicle_dungeon_update.zip            same 3 files + this INSTALL.txt, zipped
+
+INSTALL:
+  Copy the enclosed godot/ folder so it MERGES with your existing godot/ project folder
+  (2 new files added, 1 file overwritten). Nothing else in your project changes.
+  Godot 4.4 generates .uid files for the two new scripts on first import - normal.
+
+VERIFY (from the godot/ folder):
+  godot --headless --path . --import
+  godot --headless --path . -s res://tests/test_dungeon_map_generator.gd
+  godot --headless --path . -s res://tests/test_character_validator.gd
+  godot --headless --path . -s res://tests/test_table_session.gd
+
+SHA256 (exact file bytes, UTF-8, LF line endings):
+  c5a70c1b6a4af9c57a94bee283a9dc71cd3dabf148f6f86a8d8c2e036c4e48fe  godot/scripts/map/dungeon_map_generator.gd
+  18420c843b93027731c9e081b5ce6a47bd3d8d43652fabd9da746bbaa4ee0c41  godot/tests/test_dungeon_map_generator.gd
+  b702f59640ec98dcc3143272da95db37b27a9581af8ee8c6a77a7722486ebddf  godot/scripts/net/lan_projection.gd
+
+NOTES:
+  - prop_stairs_stone_down / prop_brazier_lit / prop_rubble_pile / prop_chest_wood_iron
+    are still ASSET_LIST placeholders; the generator only emits their paths. Guard loads
+    with ResourceLoader.exists() in the Phase 3 MapCanvas.
+  - Algorithm validated via a faithful Python port: 600 seeded maps, 0 connectivity /
+    door / stairs failures. Run the GDScript suite once locally to confirm engine parse.
+  - main branch untouched; this branch is additive (repo root still holds your 4 zips).
