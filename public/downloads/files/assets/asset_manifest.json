@@ -1,0 +1,868 @@
+{
+  "app": "TableChronicle (D&D 5e 2024 Companion App)",
+  "manifest_version": 2,
+  "global_standards": {
+    "style": "Painterly medieval dark-fantasy (warm parchment, antique gold, oxblood, forged iron, candlelight), Lord of the Rings / Witcher / Baldur's Gate 3 / FromSoftware mood — never pixel art, emoji, stick figures, or pitch-black/unreadable.",
+    "image_formats": [
+      ".png (RGBA true alpha for UI frames, props, portraits, miniatures)",
+      ".webp (lossy 85–90% for full-screen backgrounds)"
+    ],
+    "tile_grid_px_per_5ft": 256,
+    "tile_source_px": [
+      512,
+      1024
+    ],
+    "audio_format": "OGG Vorbis q5, 44.1 kHz",
+    "ambience_spec": "Stereo, 60–120s (listed 90s/120s here), seamlessly loopable (crossfade in Audacity or Godot AudioStreamOggVorbis loop=true)",
+    "sfx_spec": "Mono/Stereo, 0.5–6s, peak normalized to -1 dB (real recordings / CC0 packs, never synth beeps)",
+    "normal_maps_note": "Material Maker optional _n.png Base Color Normal Maps under maps/dungeon/ for PointLight2D torches"
+  },
+  "counts": {
+    "core_image_total": 20,
+    "core_image_included": 12,
+    "core_image_placeholder": 8,
+    "overlay_companion_total": 5,
+    "overlay_companion_placeholder": 5,
+    "ambience_total": 5,
+    "ambience_included": 0,
+    "ambience_placeholder": 5,
+    "sfx_total": 22,
+    "sfx_included": 0,
+    "sfx_placeholder": 22,
+    "audio_total": 27,
+    "user_provided_prompts": 19,
+    "added_prompts_for_missing_rows": 6
+  },
+  "base_portrait_contract": {
+    "canvas": [
+      512,
+      768
+    ],
+    "untrimmed": true,
+    "landmarks": {
+      "head_center": [
+        256,
+        170
+      ],
+      "chin_y": 245,
+      "shoulders_span_x": [
+        120,
+        392
+      ],
+      "shoulders_y": 305,
+      "chest_center": [
+        256,
+        440
+      ],
+      "bust_bottom_y": 768,
+      "shield_center": [
+        152,
+        500
+      ],
+      "main_hand_grip": [
+        374,
+        565
+      ]
+    },
+    "layer_z_order": [
+      "base_humanoid_portrait.png (z=0)",
+      "armor overlay (z=30: ov_armor_*.png)",
+      "shield overlay (z=40: ov_weapon_shield.png)",
+      "weapon overlay (z=50: ov_weapon_longsword.png)"
+    ],
+    "godot_composition": "Stack TextureRects of identical size (all loaded via load('res://assets/images/tokens/...')) inside one Control of 512x768 base size; stretch to UI size. Load placeholder layers only when ResourceLoader.exists(path)."
+  },
+  "image_sections": [
+    {
+      "id": "SEC1",
+      "title": "Parchment UI & Chrome",
+      "dir": "res://assets/images/ui/",
+      "tip": "For panels and buttons, configure Godot `NinePatchRect` margins so they stretch cleanly across phone and desktop screens without distorting the borders. Column `NinePatch` lists `Yes (Npx)` -> set `patch_margin_left/right/top/bottom` (or `StyleBoxTexture.texture_margin_*`) to that exact value.",
+      "tip_key": "ninepatch",
+      "items": [
+        {
+          "name": "ui_bg_main_menu.webp",
+          "res": "res://assets/images/ui/ui_bg_main_menu.webp",
+          "size_px": [
+            1920,
+            1080
+          ],
+          "status": "included",
+          "spec": "1920x1080 px · WebP · No",
+          "tool": "Included starter WebP (composed from real painted oak table & candlelit still-life art, quality 88)",
+          "prompt": "Painterly medieval fantasy illustration of an aged oak tavern table seen from a slight top-down angle, illuminated by warm flickering beeswax candlelight from the upper left. On the table edges rest a rolled leather map scroll, a brass compass, wax seals, a pewter tankard, and polyhedral bone dice, leaving the center calm, warm, and softly vignetted for UI buttons. Rich oxblood, antique gold, amber, and warm umber palette. No text, no characters, no logos.",
+          "purpose": "Main menu background (warm candlelight table)",
+          "notes": "Used by MainMenu/Room TextureRect as res://assets/images/ui/ui_bg_main_menu.webp.",
+          "prompt_added": false
+        },
+        {
+          "name": "ui_panel_parchment.png",
+          "res": "res://assets/images/ui/ui_panel_parchment.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "included",
+          "spec": "512x512 px · PNG · Yes (48px)",
+          "tool": "Included starter PNG (clean vellum cut from painted parchment art)",
+          "prompt": "Flat, front-facing, seamless medieval vellum parchment texture, warm cream and aged ochre tones with very subtle organic fiber grain, faint tea-stain aging near the outer edges, and soft dark-sepia deckled wear. High readability center area suitable for dark ink serif text. No borders, no writing, no creases obscuring the center, no shadows.",
+          "purpose": "Character sheet, modals, Chronicle console backing",
+          "notes": "MainMenu panel_stylebox uses 48px margins.",
+          "prompt_added": false
+        },
+        {
+          "name": "ui_frame_gold_ornate.png",
+          "res": "res://assets/images/ui/ui_frame_gold_ornate.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "included",
+          "spec": "512x512 px · PNG (alpha) · Yes (48px)",
+          "tool": "Included starter PNG RGBA (bevelled gold/iron frame built with real metal grain & true alpha hole)",
+          "prompt": "Flat, front-facing ornate medieval fantasy rectangular UI frame border made of antique brushed gold and darkened forged iron, subtle Celtic and Gothic filigree in the four corners, completely hollow transparent center. Symmetrical for 9-slice UI scaling, painterly metallic sheen, isolated on a transparent background. No text.",
+          "purpose": "Outer border for modals, cards, and active turn frame",
+          "notes": "Verified inner hole alpha = 0 (pixel (256,256) alpha == 0), 48px solid outer ring. Set draw_center = false on NinePatchRect / StyleBoxTexture or draw behind parchment child.",
+          "prompt_added": false
+        },
+        {
+          "name": "ui_btn_oxblood_normal.png",
+          "res": "res://assets/images/ui/ui_btn_oxblood_normal.png",
+          "size_px": [
+            512,
+            160
+          ],
+          "status": "included",
+          "spec": "512x160 px · PNG (alpha) · Yes (32px)",
+          "tool": "Included starter PNG RGBA (oxblood leather grain with gold bevels & rivets on alpha)",
+          "prompt": "Flat, front-facing horizontal rectangular medieval RPG UI button plaque, rich oxblood red leather and lacquered enamel center framed by thin hammered antique gold bevels and small corner rivets. Subtle painterly wear, isolated on a transparent background. No text.",
+          "purpose": "Primary buttons (Create Room, End Turn, Save)",
+          "notes": "MainMenu default Button stylebox (`Button` theme type). Cream serif lettering with dark outline in theme.",
+          "prompt_added": false
+        },
+        {
+          "name": "ui_btn_iron_normal.png",
+          "res": "res://assets/images/ui/ui_btn_iron_normal.png",
+          "size_px": [
+            512,
+            160
+          ],
+          "status": "included",
+          "spec": "512x160 px · PNG (alpha) · Yes (32px)",
+          "tool": "Included starter PNG RGBA (brushed iron plaque with bronze trim on alpha)",
+          "prompt": "Flat, front-facing horizontal rectangular medieval RPG UI button plaque, brushed dark forged iron center with subtle bronze edge trim and tiny corner studs. Painterly realistic metal texture, isolated on a transparent background. No text.",
+          "purpose": "Secondary buttons (Cancel, Filters, Tools)",
+          "notes": "Used by IronButton theme variation (Copy Code, Back, Leave Room).",
+          "prompt_added": false
+        },
+        {
+          "name": "ui_icon_d20_gold.png",
+          "res": "res://assets/images/ui/ui_icon_d20_gold.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "included",
+          "spec": "256x256 px · PNG (alpha) · No",
+          "tool": "Included starter PNG RGBA (real painted bone d20 cut out via U2Net)",
+          "prompt": "Painterly medieval fantasy icon of a single 20-sided icosahedral die carved from warm ivory bone with antique gold inked bevel edges and faint rune filigree, lit by warm candlelight, centered, isolated on a transparent background. No readable numbers, no text.",
+          "purpose": "Floating Dice roller button",
+          "notes": "Starter cutout has faint painted face numerals from original painting; use the prompt above when regenerating pure numeral-free filigree version.",
+          "prompt_added": false
+        },
+        {
+          "name": "ui_icon_mic_brass.png",
+          "res": "res://assets/images/ui/ui_icon_mic_brass.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "placeholder",
+          "spec": "256x256 px · PNG (alpha) · No",
+          "tool": "Image model (prompt added for this table row)",
+          "prompt": "Painterly medieval fantasy game icon of an ornate antique brass tabletop microphone with a vintage bronze mesh grille, turned brass rings, and a small oxblood gem accent on a short forged-brass stand, warm candlelight metallic sheen, centered single icon, isolated on a transparent background. No sound-wave symbols, no text, no logo.",
+          "purpose": "Always-available voice transcription toggle",
+          "notes": "Phase 5 voice toggle uses it. Load only when ResourceLoader.exists() is true.",
+          "prompt_added": true
+        }
+      ]
+    },
+    {
+      "id": "SEC2",
+      "title": "Prototype Dungeon Tileset",
+      "dir": "res://assets/images/maps/dungeon/",
+      "tip": "Generate seamless textures at `1024x1024` (or `512x512`) and tile them cleanly at `256x256 px` per 5-ft square in Godot's `TileMapLayer` (`tile_size = Vector2i(256, 256)` or draw tiles into `256x256` map cells). For **Material Maker**, export Base Color + Normal Map (`_n.png` alongside, e.g. `tile_dungeon_floor_stone_n.png`) so Godot `PointLight2D` torches cast realistic relief lighting.",
+      "tip_key": "tile",
+      "items": [
+        {
+          "name": "tile_dungeon_floor_stone.png",
+          "res": "res://assets/images/maps/dungeon/tile_dungeon_floor_stone.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "included",
+          "spec": "512x512 px · PNG · Yes",
+          "tool": "Included painted tile (512x512 painted flagstones — scales to 256x256 cells)",
+          "prompt": "Top-down orthographic view of seamless medieval dungeon flagstone flooring. Hand-painted realistic fantasy art style, worn grey-brown slate and limestone slabs with narrow dark mortar crevices, tiny specks of dust and subtle warm ochre bounce light. Flat even lighting with no directional cast shadows so it tiles seamlessly in all four directions. Not pixel art, no grid overlay.",
+          "purpose": "Standard walkable flagstone floor",
+          "notes": "Displays crisply at 256x256 logical pixels per 5-ft square (512 source gives 2x high-DPI density!).",
+          "prompt_added": false
+        },
+        {
+          "name": "tile_dungeon_floor_moss.png",
+          "res": "res://assets/images/maps/dungeon/tile_dungeon_floor_moss.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "included",
+          "spec": "512x512 px · PNG · Yes",
+          "tool": "Included starter PNG (moss-blended from painted flagstone/rubble art — replace with pure generated art if desired)",
+          "prompt": "Top-down orthographic view of seamless damp ancient dungeon flagstones overgrown with patches of dark emerald moss, lichen, and small puddles in the cracks. Hand-painted realistic fantasy art style, flat even lighting for seamless tiling. Not pixel art.",
+          "purpose": "Difficult terrain / damp stone floor",
+          "notes": "Mark `difficult_terrain: true` in map state for movement speed rules.",
+          "prompt_added": false
+        },
+        {
+          "name": "tile_dungeon_wall_masonry.png",
+          "res": "res://assets/images/maps/dungeon/tile_dungeon_wall_masonry.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "included",
+          "spec": "512x512 px · PNG · Yes",
+          "tool": "Included painted wall tile (512x512 granite ashlar masonry)",
+          "prompt": "Top-down orthographic view of thick medieval castle dungeon stone wall masonry, heavy chiseled granite blocks with worn bevels and dark mortar joints, painterly fantasy realism, warm torch-neutral grey and umber tones, seamless texture. Not pixel art.",
+          "purpose": "Raised stone wall top & lit masonry edge",
+          "notes": "Blocks sight & movement.",
+          "prompt_added": false
+        },
+        {
+          "name": "tile_dungeon_water_shallow.png",
+          "res": "res://assets/images/maps/dungeon/tile_dungeon_water_shallow.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "included",
+          "spec": "512x512 px · PNG · Yes",
+          "tool": "Included painted water tile (painted ripples & reflections — prompt added above for more translucent variant)",
+          "prompt": "Top-down orthographic view of seamless shallow subterranean sewer water over submerged dark flagstones. Hand-painted fantasy art style, translucent teal-slate water layer with gentle painted ripples and soft warm torch reflections so wet stone is faintly visible underneath, flat even lighting for seamless four-way tiling. Not pixel art, no grid overlay.",
+          "purpose": "Flooded corridor / sewer water (shader-animated)",
+          "notes": "Animation is done in Godot on this external PNG via shader UV offset / PointLight shimmer — never canvas drawing. ",
+          "prompt_added": true
+        },
+        {
+          "name": "prop_door_iron_wood.png",
+          "res": "res://assets/images/maps/dungeon/prop_door_iron_wood.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "included",
+          "spec": "256x256 px · Alpha · Alpha cutout",
+          "tool": "Included starter RGBA cutout (oak leaf with iron bands & ring cropped from painted door tile)",
+          "prompt": "Top-down orthographic view of a heavy dark oak dungeon door reinforced with thick riveted forged iron bands and an iron ring handle, hand-painted medieval fantasy RPG map asset, isolated on a transparent background. No text.",
+          "purpose": "Heavy timber door with forged iron bands",
+          "notes": "Alpha above and below the door leaf — place at center of doorway cell (256x256 logical px).",
+          "prompt_added": false
+        },
+        {
+          "name": "prop_stairs_stone_down.png",
+          "res": "res://assets/images/maps/dungeon/prop_stairs_stone_down.png",
+          "size_px": [
+            512,
+            512
+          ],
+          "status": "placeholder",
+          "spec": "512x512 px · Alpha · Alpha cutout",
+          "tool": "Image model (prompt added for this table row)",
+          "prompt": "Top-down orthographic view of a descending medieval stone dungeon staircase (straight carved granite steps sinking into deep warm-shadowed darkness below), worn stone treads with mossy edges and low carved stone side curbs, hand-painted medieval fantasy RPG map prop, clean edges centered on a transparent background (no square floor patch around it). No text, no arrows.",
+          "purpose": "Descending spiral/straight dungeon staircase",
+          "notes": "Placeholder — file not on disk yet.",
+          "prompt_added": true
+        },
+        {
+          "name": "prop_brazier_lit.png",
+          "res": "res://assets/images/maps/dungeon/prop_brazier_lit.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "placeholder",
+          "spec": "256x256 px · Alpha · Alpha cutout",
+          "tool": "Image model (or Material Maker base)",
+          "prompt": "Top-down orthographic view of a round forged-iron medieval fire brazier filled with glowing embers and bright warm orange-gold flames, subtle painterly fantasy style, isolated on a transparent background. No background floor.",
+          "purpose": "Standing iron fire brazier (pair with `PointLight2D`)",
+          "notes": "Placeholder — pair with PointLight2D using an external radial glow texture if desired.",
+          "prompt_added": false
+        },
+        {
+          "name": "prop_rubble_pile.png",
+          "res": "res://assets/images/maps/dungeon/prop_rubble_pile.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "placeholder",
+          "spec": "256x256 px · Alpha · Alpha cutout",
+          "tool": "Image model (prompt added for this table row)",
+          "prompt": "Top-down slightly angled orthographic tabletop map prop of a collapsed pile of broken dungeon masonry blocks, cracked granite chunks and small scattered pebbles with faint moss in crevices, hand-painted medieval fantasy RPG asset, tightly grouped single pile centered on a transparent background. No floor square, no background, no text.",
+          "purpose": "Collapsed stonework (difficult terrain / cover)",
+          "notes": "Placeholder — difficult terrain is already available via tile_dungeon_floor_moss.png on disk.",
+          "prompt_added": true
+        },
+        {
+          "name": "prop_chest_wood_iron.png",
+          "res": "res://assets/images/maps/dungeon/prop_chest_wood_iron.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "placeholder",
+          "spec": "256x256 px · Alpha · Alpha cutout",
+          "tool": "Image model",
+          "prompt": "Top-down orthographic view of a sturdy medieval oak treasure chest bound in tarnished iron straps with a heavy brass padlock, hand-painted fantasy RPG map prop, isolated on a transparent background.",
+          "purpose": "Lootable treasure chest (closed/open)",
+          "notes": "Placeholder. For the 'open' visual state either render a second frame or add sibling path `prop_chest_wood_iron_open.png` (same camera angle, lid open); on GM keep loot hidden from player projection until visible.",
+          "prompt_added": false
+        }
+      ]
+    },
+    {
+      "id": "SEC3",
+      "title": "Avatars & Painted Miniatures",
+      "dir": "res://assets/images/tokens/",
+      "tip": "For the layered avatar & tabletop miniature system, keep base poses strictly standardized so armor/weapons stack cleanly. Cutouts must have TRUE alpha transparency (`RGBA` PNG, transparent background, never baked onto stone square tiles). For miniatures, anchor the bottom of the round base near the lower center of the 256x256 canvas so tokens sit centered on 256x256 grid cells.",
+      "tip_key": "token",
+      "items": [
+        {
+          "name": "base_humanoid_portrait.png",
+          "res": "res://assets/images/tokens/base_humanoid_portrait.png",
+          "size_px": [
+            512,
+            768
+          ],
+          "status": "placeholder",
+          "spec": "512x768 px · PNG (alpha) · 512x768 alpha",
+          "tool": "Image model (prompt added for this table row; landmarks shared with overlays below)",
+          "prompt": "Painterly medieval dark-fantasy character bust portrait on an exact 512x768 vertical canvas for a paper-doll layering system, front-facing symmetrical neutral pose with relaxed shoulders. A human adventurer wearing plain undyed beige linen tunic with a simple round collar (neutral base clothing layer only, NO armor, NO weapons). Head centered horizontally at x=256 with top of hair near y=85 and chin near y=245, shoulders spanning roughly x=120..392 around y=305, bust extending cleanly to the bottom edge y=768. Warm candlelight from upper-left, rich oxblood and warm umber undertones, Lord of the Rings / Baldur's Gate 3 oil-painting realism, isolated on a transparent background, strictly no text.",
+          "purpose": "Base neutral clothing layer (add armor/weapon overlays)",
+          "notes": "Placeholder. After cutout keep the ENTIRE 512x768 canvas un-trimmed so overlays align 1:1 with zero per-item offsets.",
+          "prompt_added": true
+        },
+        {
+          "name": "mini_fighter_painted.png",
+          "res": "res://assets/images/tokens/mini_fighter_painted.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "included",
+          "spec": "256x256 px · PNG (alpha) · 256x256 alpha",
+          "tool": "Included RGBA cutout (real hand-painted chainmail fighter miniature with sword & shield on beveled slate base)",
+          "prompt": "Top-down slightly angled tabletop RPG painted miniature figurine of a medieval human knight wearing steel chainmail, a leather tabard, holding a longsword and kite shield, standing on a round beveled dark slate miniature base with painted rim. Hand-painted resin miniature aesthetic like Baldur's Gate and Warhammer, warm neutral studio light, isolated on a transparent background.",
+          "purpose": "Top-down painted tabletop miniature on beveled base",
+          "notes": "Cut out from our painted miniature art via U2Net segmentation, scaled cleanly on 256x256 alpha. Tabard is oxblood-red (variants can be tinted via `modulate` in Godot).",
+          "prompt_added": false
+        },
+        {
+          "name": "mini_goblin_raider.png",
+          "res": "res://assets/images/tokens/mini_goblin_raider.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "placeholder",
+          "spec": "256x256 px · PNG (alpha) · 256x256 alpha",
+          "tool": "Image model",
+          "prompt": "Top-down slightly angled tabletop RPG painted miniature figurine of a crouching goblin scout in ragged leather scraps holding a rusty curved scimitar and small wooden buckler, standing on a round beveled dark stone base. Hand-painted matte miniature aesthetic, isolated on a transparent background.",
+          "purpose": "Standard dungeon enemy miniature token",
+          "notes": "Placeholder — prompt above is your exact prompt. Secrecy rule: never render or send `mini_goblin_raider` to players while creature is hidden/outside `visible_cells`.",
+          "prompt_added": false
+        },
+        {
+          "name": "mini_skeleton_warrior.png",
+          "res": "res://assets/images/tokens/mini_skeleton_warrior.png",
+          "size_px": [
+            256,
+            256
+          ],
+          "status": "placeholder",
+          "spec": "256x256 px · PNG (alpha) · 256x256 alpha",
+          "tool": "Image model (prompt added for this table row in matching style to goblin prompt)",
+          "prompt": "Top-down slightly angled tabletop RPG painted miniature figurine of an undead skeleton warrior with weathered ivory bones, tattered rust-brown cloth scraps and rusted chainmail fragments, holding a notched broadsword and a cracked wooden shield, standing on a round beveled dark slate miniature base with painted rim. Hand-painted matte resin miniature aesthetic like Baldur's Gate and Warhammer, warm neutral studio light, centered full figurine with base, isolated on a transparent background.",
+          "purpose": "Undead dungeon enemy miniature token",
+          "notes": "Placeholder.",
+          "prompt_added": true
+        }
+      ]
+    }
+  ],
+  "companion_overlays": {
+    "title": "Optional Phase 2 Armor & Weapon Overlays (Appendix — companion placeholders for `base_humanoid_portrait.png`)",
+    "intro": "Your core table above defines `base_humanoid_portrait.png` (512×768) and says \"add armor/weapon overlays\" without naming files. These 5 additional placeholder paths (not part of the 20 core rows above) give armor/weapon swapping real `res://` destinations — generate them on top of the finished `base_humanoid_portrait.png` via masked inpainting on the SAME 512×768 canvas.",
+    "landmarks_note": "STRICT CANVAS & ANCHOR RULE: 512x768 RGBA PNG, un-trimmed 512x768 canvas (transparent everywhere except your assigned layer), head center (256,170), chin y=245, shoulder span x=120..392 at y=305, chest center (256,440), bust bottom edge y=768, shield anchor centered at (152,500), main-hand weapon grip at (374,565). Warm candlelight from upper-left, Baldur's Gate 3 / Witcher oil-painted dark fantasy texture. Place painted content only in those regions over solid #FF00FF magenta or cut out cleanly, then key out background offline WITHOUT cropping the 512x768 canvas so it stacks 1:1 over tokens/base_humanoid_portrait.png. No text.",
+    "items": [
+      {
+        "name": "ov_armor_chainmail.png",
+        "res": "res://assets/images/tokens/overlays/ov_armor_chainmail.png",
+        "size_px": [
+          512,
+          768
+        ],
+        "status": "placeholder",
+        "spec": "512x768 px · PNG (alpha) · z=30 armor",
+        "tool": "Image model (inpaint masked torso on base_humanoid_portrait)",
+        "prompt": "Painted steel chainmail hauberk and oxblood surcoat layer for torso and shoulders only, mail rings catching warm candlelight on shoulders and upper chest, leather belt with brass buckle around y=600, transparent neck/head hole above y=305 and transparent outside torso. STRICT CANVAS & ANCHOR RULE: 512x768 RGBA PNG, un-trimmed 512x768 canvas (transparent everywhere except your assigned layer), head center (256,170), chin y=245, shoulder span x=120..392 at y=305, chest center (256,440), bust bottom edge y=768, shield anchor centered at (152,500), main-hand weapon grip at (374,565). Warm candlelight from upper-left, Baldur's Gate 3 / Witcher oil-painted dark fantasy texture. Place painted content only in those regions over solid #FF00FF magenta or cut out cleanly, then key out background offline WITHOUT cropping the 512x768 canvas so it stacks 1:1 over tokens/base_humanoid_portrait.png. No text.",
+        "purpose": "Chainmail armor overlay matching base shoulders",
+        "notes": "Optional Phase 2 companion placeholder.",
+        "prompt_added": false
+      },
+      {
+        "name": "ov_armor_leather.png",
+        "res": "res://assets/images/tokens/overlays/ov_armor_leather.png",
+        "size_px": [
+          512,
+          768
+        ],
+        "status": "placeholder",
+        "spec": "512x768 px · PNG (alpha) · z=30 armor",
+        "tool": "Image model (inpaint masked torso on base)",
+        "prompt": "Painted dark chestnut studded leather armor cuirass on shoulders and chest, rows of small brass rivets along shoulder straps, oiled leather grain and seams, same silhouette positions as chainmail overlay with shoulders x=120..392 at y=305. STRICT CANVAS & ANCHOR RULE: 512x768 RGBA PNG, un-trimmed 512x768 canvas (transparent everywhere except your assigned layer), head center (256,170), chin y=245, shoulder span x=120..392 at y=305, chest center (256,440), bust bottom edge y=768, shield anchor centered at (152,500), main-hand weapon grip at (374,565). Warm candlelight from upper-left, Baldur's Gate 3 / Witcher oil-painted dark fantasy texture. Place painted content only in those regions over solid #FF00FF magenta or cut out cleanly, then key out background offline WITHOUT cropping the 512x768 canvas so it stacks 1:1 over tokens/base_humanoid_portrait.png. No text.",
+        "purpose": "Studded leather armor overlay",
+        "notes": "Optional Phase 2 companion placeholder.",
+        "prompt_added": false
+      },
+      {
+        "name": "ov_armor_plate.png",
+        "res": "res://assets/images/tokens/overlays/ov_armor_plate.png",
+        "size_px": [
+          512,
+          768
+        ],
+        "status": "placeholder",
+        "spec": "512x768 px · PNG (alpha) · z=30 armor",
+        "tool": "Image model (inpaint masked torso on base)",
+        "prompt": "Polished steel plate cuirass and rounded steel pauldrons with gold-riveted trim, bright metallic sheen from upper-left candlelight, covering torso x=110..402 y=300..768 with neck opening transparent above y=305. STRICT CANVAS & ANCHOR RULE: 512x768 RGBA PNG, un-trimmed 512x768 canvas (transparent everywhere except your assigned layer), head center (256,170), chin y=245, shoulder span x=120..392 at y=305, chest center (256,440), bust bottom edge y=768, shield anchor centered at (152,500), main-hand weapon grip at (374,565). Warm candlelight from upper-left, Baldur's Gate 3 / Witcher oil-painted dark fantasy texture. Place painted content only in those regions over solid #FF00FF magenta or cut out cleanly, then key out background offline WITHOUT cropping the 512x768 canvas so it stacks 1:1 over tokens/base_humanoid_portrait.png. No text.",
+        "purpose": "Plate cuirass armor overlay",
+        "notes": "Optional Phase 2 companion placeholder.",
+        "prompt_added": false
+      },
+      {
+        "name": "ov_weapon_longsword.png",
+        "res": "res://assets/images/tokens/overlays/ov_weapon_longsword.png",
+        "size_px": [
+          512,
+          768
+        ],
+        "status": "placeholder",
+        "spec": "512x768 px · PNG (alpha) · z=50 main-hand weapon",
+        "tool": "Image model (isolate on #FF00FF, key out)",
+        "prompt": "One polished steel longsword held on the right side of portrait: crossguard centered at (374, 560), blade rising diagonally up-right to sharp tip at (455, 230), leather grip from (374,560) to pommel (360,620), keep strictly inside x=300..485 y=215..640, everything else transparent. STRICT CANVAS & ANCHOR RULE: 512x768 RGBA PNG, un-trimmed 512x768 canvas (transparent everywhere except your assigned layer), head center (256,170), chin y=245, shoulder span x=120..392 at y=305, chest center (256,440), bust bottom edge y=768, shield anchor centered at (152,500), main-hand weapon grip at (374,565). Warm candlelight from upper-left, Baldur's Gate 3 / Witcher oil-painted dark fantasy texture. Place painted content only in those regions over solid #FF00FF magenta or cut out cleanly, then key out background offline WITHOUT cropping the 512x768 canvas so it stacks 1:1 over tokens/base_humanoid_portrait.png. No text.",
+        "purpose": "Longsword overlay held in main hand",
+        "notes": "Optional Phase 2 companion placeholder.",
+        "prompt_added": false
+      },
+      {
+        "name": "ov_weapon_shield.png",
+        "res": "res://assets/images/tokens/overlays/ov_weapon_shield.png",
+        "size_px": [
+          512,
+          768
+        ],
+        "status": "placeholder",
+        "spec": "512x768 px · PNG (alpha) · z=40 off-hand shield",
+        "tool": "Image model (isolate on #FF00FF, key out)",
+        "prompt": "One medieval kite/heater shield with steel rim and oxblood field painted with small antique gold dragon motif, held on left side of portrait centered at (152, 500), silhouette inside x=30..275 and y=330..670, everything outside shield transparent. STRICT CANVAS & ANCHOR RULE: 512x768 RGBA PNG, un-trimmed 512x768 canvas (transparent everywhere except your assigned layer), head center (256,170), chin y=245, shoulder span x=120..392 at y=305, chest center (256,440), bust bottom edge y=768, shield anchor centered at (152,500), main-hand weapon grip at (374,565). Warm candlelight from upper-left, Baldur's Gate 3 / Witcher oil-painted dark fantasy texture. Place painted content only in those regions over solid #FF00FF magenta or cut out cleanly, then key out background offline WITHOUT cropping the 512x768 canvas so it stacks 1:1 over tokens/base_humanoid_portrait.png. No text.",
+        "purpose": "Heater/kite shield overlay in off hand",
+        "notes": "Optional Phase 2 companion placeholder.",
+        "prompt_added": false
+      }
+    ]
+  },
+  "ambience_section": {
+    "id": "SEC4",
+    "title": "Audio — ACE-Step 1.5 Ambience Prompts",
+    "dir": "res://assets/audio/ambience/",
+    "intro": "Generate long, non-melodic or subtly scored atmospheric beds at `90–120s`, trim to a clean zero-crossing, crossfade ends in Audacity, and export as **`.ogg`** (Vorbis quality 5, **44.1 kHz**, Stereo, seamless loop). Enable `loop = true` on `AudioStreamOggVorbis` in Godot.",
+    "items": [
+      {
+        "name": "amb_dungeon_deep.ogg",
+        "res": "res://assets/audio/ambience/amb_dungeon_deep.ogg",
+        "size_px": [
+          0,
+          0
+        ],
+        "status": "placeholder",
+        "spec": "120s · OGG Vorbis · Stereo · 44.1 kHz · q5 · Loop seamless",
+        "tool": "ACE-Step 1.5 (local generation)",
+        "prompt": "Instrumental ambient soundtrack, deep ancient stone dungeon atmosphere, echoing water droplets in the distance, faint low resonant cavern drone, subtle bowed cello harmonics, cold air drafts through stone corridors, sparse and spacious mix, no drums, no vocals, no modern synths, seamless tabletop RPG background ambience.",
+        "purpose": "Tense, cavernous, subterranean",
+        "notes": "Duration target: 120s (spec: 60–120s ambience loops). Prompt below is your exact verbatim prompt.",
+        "prompt_added": false
+      },
+      {
+        "name": "amb_tavern_warm.ogg",
+        "res": "res://assets/audio/ambience/amb_tavern_warm.ogg",
+        "size_px": [
+          0,
+          0
+        ],
+        "status": "placeholder",
+        "spec": "120s · OGG Vorbis · Stereo · 44.1 kHz · q5 · Loop seamless",
+        "tool": "ACE-Step 1.5 (local generation)",
+        "prompt": "Instrumental medieval tavern background ambience, warm crackling stone fireplace, gentle soft acoustic lute and fiddle folk melody played quietly in the background, subtle distant wood clinks and muffled cozy room tone, warm acoustic mix, no vocals, no modern instruments, Lord of the Rings Shire inn mood, loopable.",
+        "purpose": "Cozy, bustling, crackling hearth",
+        "notes": "Duration target: 120s (spec: 60–120s ambience loops). Prompt below is your exact verbatim prompt.",
+        "prompt_added": false
+      },
+      {
+        "name": "amb_forest_night.ogg",
+        "res": "res://assets/audio/ambience/amb_forest_night.ogg",
+        "size_px": [
+          0,
+          0
+        ],
+        "status": "placeholder",
+        "spec": "120s · OGG Vorbis · Stereo · 44.1 kHz · q5 · Loop seamless",
+        "tool": "ACE-Step 1.5 (local generation)",
+        "prompt": "Instrumental dark fantasy nocturnal forest ambience, soft wind rustling through ancient pine canopies, subtle owl calls and faint crickets, delicate airy harp and low woodwind pads barely rising above the nature bed, atmospheric Witcher exploration mood, no drums, no vocals, no sharp hits.",
+        "purpose": "Mysterious, wind, distant owls",
+        "notes": "Duration target: 120s (spec: 60–120s ambience loops). Prompt below is your exact verbatim prompt.",
+        "prompt_added": false
+      },
+      {
+        "name": "amb_combat_tense.ogg",
+        "res": "res://assets/audio/ambience/amb_combat_tense.ogg",
+        "size_px": [
+          0,
+          0
+        ],
+        "status": "placeholder",
+        "spec": "90s · OGG Vorbis · Stereo · 44.1 kHz · q5 · Loop seamless",
+        "tool": "ACE-Step 1.5 (local generation)",
+        "prompt": "Instrumental epic medieval fantasy battle music, heavy resonant war drums and taiko percussion, rhythmic low cellos and contrabass ostinato, gritty French horn swells, tense and driving tabletop combat loop, acoustic orchestral production, no vocals, no electronic synths, no EDM drops.",
+        "purpose": "Driving low war drums & brass",
+        "notes": "Duration target: 90s (spec: 60–120s ambience loops). Prompt below is your exact verbatim prompt.",
+        "prompt_added": false
+      },
+      {
+        "name": "amb_dragon_lair.ogg",
+        "res": "res://assets/audio/ambience/amb_dragon_lair.ogg",
+        "size_px": [
+          0,
+          0
+        ],
+        "status": "placeholder",
+        "spec": "120s · OGG Vorbis · Stereo · 44.1 kHz · q5 · Loop seamless",
+        "tool": "ACE-Step 1.5 (local generation)",
+        "prompt": "Instrumental cinematic volcanic cavern ambience, deep subterranean geothermal rumble, faint distant crackling magma and falling pebbles, oppressive low brass drone and metallic resonant echoes, slow ominous tension, acoustic orchestral texture, no drums, no vocals.",
+        "purpose": "Deep rumble, volcanic heat, dread",
+        "notes": "Duration target: 120s (spec: 60–120s ambience loops). Prompt below is your exact verbatim prompt.",
+        "prompt_added": false
+      }
+    ]
+  },
+  "sfx_section": {
+    "id": "SEC5",
+    "title": "Story SFX Cues Checklist",
+    "dir": "res://assets/audio/sfx/",
+    "groups": [
+      "Combat",
+      "World & Doors",
+      "Creatures & Horror",
+      "Tabletop Feedback"
+    ],
+    "items": [
+      {
+        "group": "Combat",
+        "name": "sfx_sword_clash.ogg",
+        "res": "res://assets/audio/sfx/sfx_sword_clash.ogg",
+        "duration_sec": 1.1,
+        "channels": "Mono",
+        "spec": "1.1s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Two steel blades clashing loudly with metallic ring decay. Recorded/organic sound, trimmed cleanly to 1.1s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "sword clash steel clang",
+        "notes": "CC0 foley search: `sword clash steel clang`. Never use synthesized beeps."
+      },
+      {
+        "group": "Combat",
+        "name": "sfx_blade_hit.ogg",
+        "res": "res://assets/audio/sfx/sfx_blade_hit.ogg",
+        "duration_sec": 0.9,
+        "channels": "Mono",
+        "spec": "0.9s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Crisp blade strike impact (organic foley, not wet cartoon squash). Recorded/organic sound, trimmed cleanly to 0.9s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "sword slash impact hit",
+        "notes": "CC0 foley search: `sword slash impact hit`. Never use synthesized beeps."
+      },
+      {
+        "group": "Combat",
+        "name": "sfx_bow_draw.ogg",
+        "res": "res://assets/audio/sfx/sfx_bow_draw.ogg",
+        "duration_sec": 1.2,
+        "channels": "Mono",
+        "spec": "1.2s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Bowstring drawing back with wood limb flex tension. Recorded/organic sound, trimmed cleanly to 1.2s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "bow draw creak wood string",
+        "notes": "CC0 foley search: `bow draw creak wood string`. Never use synthesized beeps."
+      },
+      {
+        "group": "Combat",
+        "name": "sfx_arrow_fly.ogg",
+        "res": "res://assets/audio/sfx/sfx_arrow_fly.ogg",
+        "duration_sec": 1.0,
+        "channels": "Mono",
+        "spec": "1.0s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Fast arrow cutting air past ear (clean whoosh tail). Recorded/organic sound, trimmed cleanly to 1.0s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "arrow whoosh flyby air",
+        "notes": "CC0 foley search: `arrow whoosh flyby air`. Never use synthesized beeps."
+      },
+      {
+        "group": "Combat",
+        "name": "sfx_fireball_blast.ogg",
+        "res": "res://assets/audio/sfx/sfx_fireball_blast.ogg",
+        "duration_sec": 3.2,
+        "channels": "Stereo",
+        "spec": "3.2s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Roaring fire blast with crackling embers — layered real fire/impact foley, never sci-fi synth laser. Recorded/organic sound, trimmed cleanly to 3.2s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "fireball explosion fire burst",
+        "notes": "CC0 foley search: `fireball explosion fire burst`. Never use synthesized beeps."
+      },
+      {
+        "group": "Combat",
+        "name": "sfx_heal_chime.ogg",
+        "res": "res://assets/audio/sfx/sfx_heal_chime.ogg",
+        "duration_sec": 2.5,
+        "channels": "Stereo",
+        "spec": "2.5s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Real acoustic harp glissando & warm brass handbell shimmer (no synth pad beep). Recorded/organic sound, trimmed cleanly to 2.5s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "harp glissando bell chime acoustic",
+        "notes": "CC0 foley search: `harp glissando bell chime acoustic`. Never use synthesized beeps."
+      },
+      {
+        "group": "Combat",
+        "name": "sfx_shield_block.ogg",
+        "res": "res://assets/audio/sfx/sfx_shield_block.ogg",
+        "duration_sec": 1.0,
+        "channels": "Mono",
+        "spec": "1.0s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Heavy weapon impact blocked on wooden shield with iron rim ring. Recorded/organic sound, trimmed cleanly to 1.0s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "shield block wood metal thud",
+        "notes": "CC0 foley search: `shield block wood metal thud`. Never use synthesized beeps."
+      },
+      {
+        "group": "World & Doors",
+        "name": "sfx_door_creak.ogg",
+        "res": "res://assets/audio/sfx/sfx_door_creak.ogg",
+        "duration_sec": 2.4,
+        "channels": "Mono",
+        "spec": "2.4s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Ancient oak door hinge groan and wood flex. Recorded/organic sound, trimmed cleanly to 2.4s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "heavy wooden door creak",
+        "notes": "CC0 foley search: `heavy wooden door creak`. Never use synthesized beeps."
+      },
+      {
+        "group": "World & Doors",
+        "name": "sfx_door_knock.ogg",
+        "res": "res://assets/audio/sfx/sfx_door_knock.ogg",
+        "duration_sec": 1.0,
+        "channels": "Mono",
+        "spec": "1.0s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Three firm knocks on a thick oak tavern door. Recorded/organic sound, trimmed cleanly to 1.0s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "knock on wooden door",
+        "notes": "CC0 foley search: `knock on wooden door`. Never use synthesized beeps."
+      },
+      {
+        "group": "World & Doors",
+        "name": "sfx_footsteps_stone.ogg",
+        "res": "res://assets/audio/sfx/sfx_footsteps_stone.ogg",
+        "duration_sec": 4.0,
+        "channels": "Stereo",
+        "spec": "4.0s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Walking footsteps on gritty dungeon stone flagstones (about 6-8 steps, clean spacing). Recorded/organic sound, trimmed cleanly to 4.0s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "footsteps stone boots dungeon",
+        "notes": "CC0 foley search: `footsteps stone boots dungeon`. Never use synthesized beeps."
+      },
+      {
+        "group": "World & Doors",
+        "name": "sfx_coins_pouch.ogg",
+        "res": "res://assets/audio/sfx/sfx_coins_pouch.ogg",
+        "duration_sec": 1.6,
+        "channels": "Stereo",
+        "spec": "1.6s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Gold and silver coins clinking inside a leather coin pouch. Recorded/organic sound, trimmed cleanly to 1.6s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "gold coins pouch jingle",
+        "notes": "CC0 foley search: `gold coins pouch jingle`. Never use synthesized beeps."
+      },
+      {
+        "group": "World & Doors",
+        "name": "sfx_page_turn.ogg",
+        "res": "res://assets/audio/sfx/sfx_page_turn.ogg",
+        "duration_sec": 1.1,
+        "channels": "Mono",
+        "spec": "1.1s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Thick parchment page turned in an old tome. Recorded/organic sound, trimmed cleanly to 1.1s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "book page turn parchment",
+        "notes": "CC0 foley search: `book page turn parchment`. Never use synthesized beeps."
+      },
+      {
+        "group": "World & Doors",
+        "name": "sfx_thunder_crack.ogg",
+        "res": "res://assets/audio/sfx/sfx_thunder_crack.ogg",
+        "duration_sec": 4.5,
+        "channels": "Stereo",
+        "spec": "4.5s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Sharp thunder crack followed by long rolling storm rumble. Recorded/organic sound, trimmed cleanly to 4.5s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "thunder crack rolling rumble",
+        "notes": "CC0 foley search: `thunder crack rolling rumble`. Never use synthesized beeps."
+      },
+      {
+        "group": "Creatures & Horror",
+        "name": "sfx_dragon_roar.ogg",
+        "res": "res://assets/audio/sfx/sfx_dragon_roar.ogg",
+        "duration_sec": 4.2,
+        "channels": "Stereo",
+        "spec": "4.2s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Massive reptilian dragon roar with chesty bellow and cave decay. Recorded/organic sound, trimmed cleanly to 4.2s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "dragon roar monster beast",
+        "notes": "CC0 foley search: `dragon roar monster beast`. Never use synthesized beeps."
+      },
+      {
+        "group": "Creatures & Horror",
+        "name": "sfx_wolf_howl.ogg",
+        "res": "res://assets/audio/sfx/sfx_wolf_howl.ogg",
+        "duration_sec": 5.5,
+        "channels": "Stereo",
+        "spec": "5.5s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Lone wolf howling in dark woods with natural outdoor echo. Recorded/organic sound, trimmed cleanly to 5.5s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "wolf howl distant night",
+        "notes": "CC0 foley search: `wolf howl distant night`. Never use synthesized beeps."
+      },
+      {
+        "group": "Creatures & Horror",
+        "name": "sfx_goblin_growl.ogg",
+        "res": "res://assets/audio/sfx/sfx_goblin_growl.ogg",
+        "duration_sec": 1.4,
+        "channels": "Mono",
+        "spec": "1.4s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Snarling non-verbal goblinoid throat growl. Recorded/organic sound, trimmed cleanly to 1.4s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "goblin growl snarl creature",
+        "notes": "CC0 foley search: `goblin growl snarl creature`. Never use synthesized beeps."
+      },
+      {
+        "group": "Creatures & Horror",
+        "name": "sfx_wingbeats_heavy.ogg",
+        "res": "res://assets/audio/sfx/sfx_wingbeats_heavy.ogg",
+        "duration_sec": 3.0,
+        "channels": "Stereo",
+        "spec": "3.0s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Deep leathery wingbeats of a large flying creature (several slow heavy beats). Recorded/organic sound, trimmed cleanly to 3.0s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "heavy wingbeats flapping wings",
+        "notes": "CC0 foley search: `heavy wingbeats flapping wings`. Never use synthesized beeps."
+      },
+      {
+        "group": "Creatures & Horror",
+        "name": "sfx_heartbeat_fast.ogg",
+        "res": "res://assets/audio/sfx/sfx_heartbeat_fast.ogg",
+        "duration_sec": 3.0,
+        "channels": "Mono",
+        "spec": "3.0s · OGG Vorbis · Mono · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Rapid pounding human heartbeat thumps (~125 BPM accelerating tension, real foley not synth bass). Recorded/organic sound, trimmed cleanly to 3.0s duration (within 0.5–6s spec), stereo or mono as specced (Mono), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "heartbeat fast real recording",
+        "notes": "CC0 foley search: `heartbeat fast real recording`. Never use synthesized beeps."
+      },
+      {
+        "group": "Creatures & Horror",
+        "name": "sfx_bell_toll.ogg",
+        "res": "res://assets/audio/sfx/sfx_bell_toll.ogg",
+        "duration_sec": 5.0,
+        "channels": "Stereo",
+        "spec": "5.0s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Single heavy iron bell toll with long resonant ring-out. Recorded/organic sound, trimmed cleanly to 5.0s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "church bell toll iron bell",
+        "notes": "CC0 foley search: `church bell toll iron bell`. Never use synthesized beeps."
+      },
+      {
+        "group": "Tabletop Feedback",
+        "name": "sfx_dice_roll_wood.ogg",
+        "res": "res://assets/audio/sfx/sfx_dice_roll_wood.ogg",
+        "duration_sec": 1.5,
+        "channels": "Stereo",
+        "spec": "1.5s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Polyhedral RPG dice clattering onto and settling on a wooden table/tray. Recorded/organic sound, trimmed cleanly to 1.5s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "polyhedral dice roll wooden table",
+        "notes": "CC0 foley search: `polyhedral dice roll wooden table`. Never use synthesized beeps."
+      },
+      {
+        "group": "Tabletop Feedback",
+        "name": "sfx_level_up_fanfare.ogg",
+        "res": "res://assets/audio/sfx/sfx_level_up_fanfare.ogg",
+        "duration_sec": 4.5,
+        "channels": "Stereo",
+        "spec": "4.5s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Short triumphant acoustic brass horn fanfare (real brass recordings, never MIDI synth brass). Recorded/organic sound, trimmed cleanly to 4.5s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "medieval brass horn fanfare short",
+        "notes": "CC0 foley search: `medieval brass horn fanfare short`. Never use synthesized beeps."
+      },
+      {
+        "group": "Tabletop Feedback",
+        "name": "sfx_arcane_shimmer.ogg",
+        "res": "res://assets/audio/sfx/sfx_arcane_shimmer.ogg",
+        "duration_sec": 2.8,
+        "channels": "Stereo",
+        "spec": "2.8s · OGG Vorbis · Stereo · 44.1 kHz · peak -1 dB",
+        "status": "placeholder",
+        "tool": "CC0 real foley recording (Freesound CC0 filter / OpenGameArt CC0; Sonniss GDC free royalty-free bundles — verify license)",
+        "prompt": "Sparkling arcane shimmer from real glass harp/crystal bowls/chimes with natural decay (no electronic beeps). Recorded/organic sound, trimmed cleanly to 2.8s duration (within 0.5–6s spec), stereo or mono as specced (Stereo), exported .ogg Vorbis q5 at 44.1 kHz, peak normalized to exactly -1 dBFS, zero clipping, no electronic beeps.",
+        "search": "magical chime shimmer crystal glass",
+        "notes": "CC0 foley search: `magical chime shimmer crystal glass`. Never use synthesized beeps."
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "STARTER 2024 background data: ASI ability choices (exactly 3 — allocate +2/+1 or +1/+1/+1), the 2 fixed skill proficiencies, and the Origin feat every background grants. Verify against your PHB 2024 copy.",
+  "Soldier": { "asi_abilities": ["str", "dex", "con"], "skills": ["Athletics", "Intimidation"], "origin_feat": "Savage Attacker" },
+  "Acolyte": { "asi_abilities": ["int", "wis", "cha"], "skills": ["Insight", "Religion"], "origin_feat": "Magic Initiate (Cleric)" },
+  "Criminal": { "asi_abilities": ["dex", "con", "int"], "skills": ["Deception", "Stealth"], "origin_feat": "Alert" },
+  "Folk Hero": { "asi_abilities": ["str", "con", "wis"], "skills": ["Animal Handling", "Survival"], "origin_feat": "Savage Attacker" },
+  "Sage": { "asi_abilities": ["int", "wis", "cha"], "skills": ["Arcana", "History"], "origin_feat": "Magic Initiate (Wizard)" },
+  "Noble": { "asi_abilities": ["str", "int", "cha"], "skills": ["History", "Persuasion"], "origin_feat": "Skilled" },
+  "Entertainer": { "asi_abilities": ["str", "dex", "cha"], "skills": ["Acrobatics", "Performance"], "origin_feat": "Musician" },
+  "Guild Artisan": { "asi_abilities": ["str", "int", "wis"], "skills": ["Insight", "Persuasion"], "origin_feat": "Crafter" }
+}

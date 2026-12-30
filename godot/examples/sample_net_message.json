@@ -1,0 +1,65 @@
+{
+  "msg_id": "msg_4419",
+  "seq": 108,
+  "type": "STATE_SNAPSHOT_PLAYER",
+  "audience": "players",
+  "timestamp_ms": 1766970540123,
+  "payload": {
+    "session": {
+      "title": "Table at the Sunken Gatehouse",
+      "status": "active",
+      "active_map_token": "m_tok_7c2e",
+      "round_number": 0,
+      "turn_index": 0,
+      "combat_mode": false,
+      "paused": false,
+      "audio": {
+        "ambience_id": "amb_dungeon_deep",
+        "master_volume": 0.8
+      }
+    },
+    "seats": [
+      {
+        "seat_id": "seat_3",
+        "player_name": "Alex",
+        "character_id": "char_9f8a1c",
+        "figurine_entity_id": "ent_fig_seat_2001",
+        "connected": true,
+        "ready": true
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "ent_o",
+        "kind": "creature",
+        "name": "Ogre",
+        "size_squares": 2,
+        "pos": {
+          "x": 9.0,
+          "y": 9.0
+        },
+        "conditions": [],
+        "hp_band": "bloodied",
+        "mini_texture": "tokens/mini_goblin_raider.png"
+      }
+    ],
+    "chronicle_public": [
+      {
+        "id": "chr_a1",
+        "timestamp": "2026-12-29T01:00:00Z",
+        "channel": "rolls",
+        "audience": "all",
+        "payload": {
+          "author": "Bram",
+          "expr": "1d20+5",
+          "rolls": [
+            16
+          ],
+          "total": 21
+        }
+      }
+    ],
+    "my_seat_id": "seat_3",
+    "my_character": null
+  }
+}

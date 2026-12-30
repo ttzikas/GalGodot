@@ -1,0 +1,68 @@
+{
+  "map_id": "map_dungeon_proto_01",
+  "schema_version": "1.0.0",
+  "scenario_template_id": "dungeon",
+  "public_title": "Stone Gatehouse",
+  "gm_title": "Goblin ambush — false shrine (UNREVEALED)",
+  "level_range": {
+    "min": 1,
+    "max": 3
+  },
+  "hook_public": "Smoke rises from the ruined gatehouse at dusk.",
+  "dm_hook_notes": "Goblins hide behind pillars; mimic in vault hall.",
+  "ambience": {
+    "ambience_id": "amb_dungeon_deep",
+    "volume": 0.7
+  },
+  "lighting": {
+    "ambient_darkness": 0.85,
+    "ambient_tint_hex": "#1b2030",
+    "firelight_glow": true
+  },
+  "grid": {
+    "width_squares": 24,
+    "height_squares": 18,
+    "cell_size_ft": 5,
+    "fog_mode": "fog_of_war",
+    "lights": [
+      {
+        "light_id": "l1",
+        "pos": {
+          "x": 6.0,
+          "y": 5.0
+        },
+        "radius_ft": 30,
+        "color_hex": "#ffb86b",
+        "lit": true
+      }
+    ],
+    "render_scale_px_per_square": 256
+  },
+  "generator": {
+    "algorithm_id": "rooms_corridors_loops_v1",
+    "procedural_seed": 90210,
+    "room_count_target": 6,
+    "branch_factor": 2.0,
+    "loop_chance": 0.35,
+    "dead_end_ratio": 0.2
+  },
+  "terrain_layers": [
+    {
+      "layer_id": "base",
+      "name": "floor",
+      "cells": [
+        {
+          "x": 4,
+          "y": 5,
+          "terrain_id": "floor_flagstone",
+          "texture_path": "res://assets/images/maps/dungeon/tile_dungeon_floor_stone.png",
+          "difficult_terrain": false,
+          "blocks_movement": false,
+          "blocks_sight": false
+        }
+      ]
+    }
+  ],
+  "dm_notes": "Secret door on north wall.",
+  "updated_at": "2026-12-29T01:00:00Z"
+}

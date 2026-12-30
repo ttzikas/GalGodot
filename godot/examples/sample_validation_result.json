@@ -1,0 +1,28 @@
+{
+  "is_valid": false,
+  "can_save": false,
+  "homebrew_enabled": false,
+  "requires_homebrew_confirmation": false,
+  "errors": [
+    {
+      "code": "EQUIP_TWO_HANDED_CONFLICT",
+      "severity": "blocking",
+      "category": "equipment",
+      "field": "inventory.equipped_slots",
+      "message": "Greatsword (Two-Handed) cannot be equipped together with Kite Shield.",
+      "rule_ref": "PHB 2024: Weapon Properties (Two-Handed)",
+      "suggested_fix": "Unequip Kite Shield or switch to a one-handed weapon."
+    }
+  ],
+  "homebrew_overrides": [],
+  "warnings": [
+    {
+      "code": "ARMOR_NOT_PROFICIENT",
+      "severity": "warning",
+      "category": "equipment",
+      "field": "inventory.equipped_slots.armor",
+      "message": "Not proficient with 'Chain Mail'; disadvantage on STR/DEX D20 tests and no spellcasting.",
+      "rule_ref": "PHB 2024: Armor Proficiency"
+    }
+  ]
+}

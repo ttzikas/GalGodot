@@ -1,0 +1,46 @@
+{
+  "summary_id": "sum_1",
+  "schema_version": "1.0.0",
+  "campaign_id": "camp_7f2a91",
+  "session_number": 1,
+  "title": "GM boss-twist title",
+  "public_title": "The Gatehouse Cleared",
+  "started_at": "2026-12-29T01:00:00Z",
+  "ended_at": "2026-12-29T03:00:00Z",
+  "participants": [
+    {
+      "seat_id": "seat_3",
+      "player_name": "Alex",
+      "character_name": "Bram Oakshield"
+    }
+  ],
+  "highlights": [
+    "The party broke the gate ambush."
+  ],
+  "narrative_public": "Bram held the bridge while the goblins fled.",
+  "xp_awarded": [
+    {
+      "character_id": "char_9f8a1c",
+      "character_name": "Bram Oakshield",
+      "xp_amount": 200
+    }
+  ],
+  "loot_gained_public": [
+    {
+      "item_label": "Potion of Healing",
+      "qty": 2,
+      "recipient_name": "Bram Oakshield"
+    }
+  ],
+  "audio_cues_used": [
+    "res://assets/audio/sfx/sfx_coins_pouch.ogg"
+  ],
+  "gm_private_notes": "Next session cultists avenge goblins.",
+  "linked_map_public_titles": [
+    "Stone Gatehouse"
+  ],
+  "source_transcript_ids": [
+    "tr_1"
+  ],
+  "created_at": "2026-12-29T01:00:00Z"
+}

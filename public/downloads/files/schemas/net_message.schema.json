@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GM-vs-Player Filtered LAN Sync Protocol — Wire Schemas v2 (envelope + message types)",
+  "description": "Every WebSocket packet between GM host (authoritative server, peer_id 1, port 7777) and player peers is this envelope. Players send ONLY intents (INTENT_* / TABLE_TALK / HELLO_JOIN / RESYNC_REQUEST / SET_READY). The GM validates each intent against authoritative CampaignState (combat mode, speed/difficult terrain, encumbrance/homebrew flags, paused) before mutating, then broadcasts projected state. GM -> players traffic is built by project_for_player() allowlists; audience 'gm_only' messages are never transmitted to player sockets at all. seq is the GM-side monotonic counter: players track gaps and request RESYNC_REQUEST; every GM mutation also pushes an inverse patch to gm_undo_stack (campaign_state.schema.json).",
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["msg_id", "seq", "type", "audience", "timestamp_ms", "payload"],
+      "properties": {
+        "msg_id": { "type": "string", "pattern": "^msg_[a-f0-9]{4,16}$" },
+        "seq": { "type": "integer", "minimum": 0, "description": "GM-assigned monotonic sequence (0 for player->GM intents; GM stamps real seq on all outbound)." },
+        "type": {
+          "type": "string",
+          "enum": [
+            "HELLO_JOIN", "WELCOME", "JOIN_REJECTED", "SET_READY",
+            "INTENT_MOVE", "INTENT_COMBAT_ACTION", "INTENT_LOOT_ACTION", "INTENT_ROLL",
+            "TABLE_TALK", "RESYNC_REQUEST",
+            "STATE_SNAPSHOT_PLAYER", "ENTITY_UPSERT", "ENTITY_REMOVE", "MAP_SWITCH",
+            "COMBAT_SYNC", "AUDIO_CUE", "ROLL_TOAST", "CHRONICLE_APPEND"
+          ]
+        },
+        "audience": { "type": "string", "enum": ["players", "gm_only", "single"] },
+        "timestamp_ms": { "type": "integer", "minimum": 0 },
+        "payload": { "type": "object" }
+      }
+    },
+    "helloJoin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "room_code", "routing_code", "player_name", "character_id", "create_new", "peer_token", "client_platform"],
+      "properties": {
+        "protocol": { "type": "integer", "const": 2 },
+        "room_code": { "type": "string", "pattern": "^[A-Z]{4}-[0-9]{2}$", "description": "Short table code shown on GM screen (e.g. CRYP-74). Resolves via LAN beacon (native) / QR / manual entry." },
+        "routing_code": { "type": "string", "description": "Optional 8-char IPv4-embedded code (XXXX-XXXX) used by HTML5 browser clients which cannot receive UDP beacons." },
+        "player_name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "character_id": { "type": ["string", "null"] },
+        "create_new": { "type": "boolean" },
+        "peer_token": { "type": ["string", "null"], "description": "Reconnect: token from previous WELCOME this session. GM reattaches the same seat if token matches (in-memory tokens only, never persisted across rooms)." },
+        "client_platform": { "type": "string", "maxLength": 32 },
+        "manual_join": { "type": "boolean" }
+      }
+    },
+    "welcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peer_token", "seat_id"],
+      "properties": {
+        "peer_token": { "type": "string", "pattern": "^[a-f0-9]{32}$", "description": "Session token sent ONLY to this peer (audience 'single'). Never persisted. Never sent to other peers." },
+        "seat_id": { "type": "string" }
+      }
+    },
+    "intentMove": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity_id", "path"],
+      "properties": {
+        "entity_id": { "type": "string", "description": "Player's own figurine entity (GM verifies ownership via sender peer_id -> seat -> figurine_entity_id; payload entity_id is a hint only)." },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": { "x": { "type": "integer", "minimum": 0 }, "y": { "type": "integer", "minimum": 0 } }
+          },
+          "description": "Requested destination squares. GM validates against speed_ft, difficult terrain, combat mode and paused before applying; invalid intents are rejected with reason (not silently applied)."
+        }
+      }
+    },
+    "intentCombatAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_kind", "target_entity_id", "item_instance_id", "note"],
+      "properties": {
+        "action_kind": { "type": "string", "enum": ["attack", "ability", "consumable", "end_turn"] },
+        "target_entity_id": { "type": ["string", "null"] },
+        "item_instance_id": { "type": ["string", "null"] },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "intentLootAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "item_instance_id", "target_entity_id"],
+      "properties": {
+        "action": { "type": "string", "enum": ["pickup", "drop", "transfer"] },
+        "item_instance_id": { "type": "string" },
+        "target_entity_id": { "type": ["string", "null"], "description": "For transfer: receiving player/NPC entity. NPCs can hold items transferable between players and GM." }
+      }
+    },
+    "intentRoll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expr", "label"],
+      "properties": {
+        "expr": { "type": "string", "pattern": "^[0-9]*d(4|6|8|10|12|20|100)([+-][0-9]+)?$", "description": "Dice expression rolled ON THE GM (server RNG). Players never self-report totals for shared rolls." },
+        "label": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "tableTalk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+    },
+    "resyncRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_seq"],
+      "properties": { "last_seq": { "type": "integer", "minimum": 0 } }
+    },
+    "stateSnapshotPlayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Filtered initial/resync state: active map's projected entities ONLY, seats, audio config, public chronicle. No preloaded maps, no hidden entities, no gm_only blocks.",
+      "required": ["session", "seats", "entities", "chronicle_public", "my_seat_id"],
+      "properties": {
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "status", "active_map_token", "round_number", "turn_index", "combat_mode", "paused", "audio"],
+          "properties": {
+            "title": { "type": "string" },
+            "status": { "type": "string", "enum": ["active", "paused", "completed"] },
+            "active_map_token": { "type": ["string", "null"], "description": "Opaque per-switch token; never the storage map_id (which could match preloaded map ids)." },
+            "round_number": { "type": "integer", "minimum": 0 },
+            "turn_index": { "type": "integer", "minimum": 0 },
+            "combat_mode": { "type": "boolean" },
+            "paused": { "type": "boolean" },
+            "audio": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ambience_id", "master_volume"],
+              "properties": {
+                "ambience_id": { "type": ["string", "null"] },
+                "master_volume": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["seat_id", "player_name", "character_id", "figurine_entity_id", "connected", "ready"],
+            "properties": {
+              "seat_id": { "type": "string" },
+              "player_name": { "type": "string" },
+              "character_id": { "type": ["string", "null"] },
+              "figurine_entity_id": { "type": ["string", "null"] },
+              "connected": { "type": "boolean" },
+              "ready": { "type": "boolean" }
+            }
+          }
+        },
+        "entities": { "type": "array", "items": { "$ref": "#/$defs/entityPublic" } },
+        "chronicle_public": { "type": "array", "items": { "$ref": "#/$defs/chroniclePublic" } },
+        "my_seat_id": { "type": "string" },
+        "my_character": { "oneOf": [{ "type": "null" }, { "$ref": "character.schema.json" }], "description": "ONLY the receiving seat's own character (personalized per-peer; never broadcast via audience 'players')." }
+      }
+    },
+    "entityPublic": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Projected entity for players. Hidden entities are never sent (ENTITY_REMOVE instead). Creatures expose hp_band ONLY — never raw hp, gm_only notes, stat blocks or unrevealed loot.",
+      "required": ["entity_id", "kind", "name", "size_squares", "pos", "conditions", "hp_band"],
+      "properties": {
+        "entity_id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["player", "npc", "creature", "loot_pile", "door", "hazard"] },
+        "name": { "type": "string", "description": "public_name only." },
+        "size_squares": { "type": "integer", "enum": [1, 2, 3, 4] },
+        "pos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y"],
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        },
+        "conditions": { "type": "array", "items": { "type": "string" } },
+        "hp_band": { "type": ["string", "null"], "enum": ["healthy", "bloodied", "critical", "down", null] },
+        "mini_texture": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_\\-./]+\\.png$" },
+        "public_loot_labels": { "type": "array", "items": { "type": "string" }, "description": "Only for visible loot_piles; labels/qty only, never stat_modifiers or curses before identification." }
+      }
+    },
+    "combatSync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["combat_mode", "round_number", "turn_index", "paused", "initiative"],
+      "properties": {
+        "combat_mode": { "type": "boolean" },
+        "round_number": { "type": "integer", "minimum": 0 },
+        "turn_index": { "type": "integer", "minimum": 0 },
+        "paused": { "type": "boolean" },
+        "initiative": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity_id", "label", "score"],
+            "properties": {
+              "entity_id": { "type": "string" },
+              "label": { "type": "string" },
+              "score": { "type": ["integer", "null"], "description": "null when GM shares order without numbers. Hidden combatants omitted entirely." }
+            }
+          }
+        }
+      }
+    },
+    "audioCue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cue_id", "asset_path", "volume_db"],
+      "properties": {
+        "cue_id": { "type": "string" },
+        "asset_path": { "type": "string", "pattern": "^res://assets/audio/.+\\.(ogg|wav)$", "description": "Bundled asset reference only — no raw file transfer. Client verifies ResourceLoader.exists() before playing." },
+        "volume_db": { "type": "number" }
+      }
+    },
+    "rollToast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "display", "expr_public", "rolls_shown", "total", "breakdown", "author_label"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["public", "gm_hidden"] },
+        "display": { "type": "string", "description": "'Bryn rolled 1d20+5' or 'DM rolled' (never reveals hidden check purpose)." },
+        "expr_public": { "type": ["string", "null"] },
+        "rolls_shown": { "type": ["array", "null"], "items": { "type": "integer" } },
+        "total": { "type": ["integer", "null"], "description": "ALWAYS null for gm_hidden." },
+        "breakdown": { "type": ["string", "null"], "description": "ALWAYS null for gm_hidden; may also be null for public rolls vs secret DCs (outcome only)." },
+        "author_label": { "type": "string" },
+        "outcome_label": { "type": ["string", "null"], "description": "e.g. 'Hit'/'Miss' — server computes vs AC/DC so targets never leak." }
+      }
+    },
+    "chroniclePublic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timestamp", "channel", "audience", "payload"],
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "channel": { "type": "string", "enum": ["story", "rolls", "combat", "table_talk"] },
+        "audience": { "const": "all" },
+        "payload": { "type": "object", "description": "Public-safe payload only (no target AC/DC, no hidden modifiers)." }
+      }
+    },
+    "mapSwitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["map_instance_token", "public_title"],
+      "properties": {
+        "map_instance_token": { "type": "string", "minLength": 8 },
+        "public_title": { "type": "string" },
+        "snapshot": { "$ref": "#/$defs/stateSnapshotPlayer" }
+      },
+      "description": "First moment a preloaded map's projected content may reach players. Storage map_id / preloaded list never included."
+    }
+  }
+}

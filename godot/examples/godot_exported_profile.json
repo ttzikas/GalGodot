@@ -1,0 +1,23 @@
+{
+  "app_build": "godot4-linux-0.1.0",
+  "audio_manifest": {
+    "custom_files": [],
+    "packs": []
+  },
+  "bundle_type": "local_profile",
+  "campaigns": [],
+  "characters": [],
+  "checksum_sha256": "5429d3641c1c35c4adc52b24008af1e4dfa3d8f9834aabb438283e3e3c3007ab",
+  "chronicles": [],
+  "exported_at": "2026-12-29T02:56:41Z",
+  "profile": {
+    "audio": {
+      "master_volume": 0.8,
+      "muted": false
+    },
+    "display_name": "Leo",
+    "language": "en",
+    "recent_rooms": []
+  },
+  "schema_version": "1.0.0"
+}

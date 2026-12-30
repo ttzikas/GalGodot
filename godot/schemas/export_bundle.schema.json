@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TableChronicle Save/Export Bundle Envelope — v1.0.0",
+  "description": "Single versioned envelope for BOTH on-device saves and export/import bundles. File extension: .tcjson (single JSON file) or .zip containing bundle.json + optional custom portraits/audio listed in audio_manifest.custom_files. checksum_sha256 = lowercase hex SHA-256 of canonical_json(bundle without the checksum_sha256 key) — computed by SaveStore (Godot) and tools/validate_schemas.py (Python) with byte-identical results. Import pipeline: parse -> schema_version gate (reject future MAJOR with clear message) -> migrate_save(raw) sequential migrations -> checksum verify -> bundle_type rules -> conflict resolution by id (Overwrite / Keep Both fork / Skip). Privacy: gm_backup_private MUST never be imported on player devices (SaveStore enforces); chronicle_export contains ONLY audience == 'all' entries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "exported_at", "app_build", "bundle_type", "checksum_sha256"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "exported_at": { "type": "string", "minLength": 10 },
+    "app_build": { "type": "string", "maxLength": 48, "description": "e.g. godot4-android-0.1.0, godot4-web-0.1.0." },
+    "bundle_type": {
+      "type": "string",
+      "enum": ["campaign_snapshot", "character_export", "chronicle_export", "local_profile", "gm_backup_private"],
+      "description": "campaign_snapshot = GM full campaign (SECRETS INSIDE — never share with players). character_export / chronicle_export = player-shareable. local_profile = device settings. gm_backup_private = GM-only device backup (contains dm notes, preloaded maps, gm_only chronicle)."
+    },
+    "checksum_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "characters": {
+      "type": "array",
+      "items": { "$ref": "character.schema.json" },
+      "description": "Character records. Import conflicts matched by characters[].id."
+    },
+    "campaigns": {
+      "type": "array",
+      "items": { "$ref": "campaign_state.schema.json" },
+      "description": "Only present in campaign_snapshot / gm_backup_private bundles (GM only)."
+    },
+    "chronicles": {
+      "type": "array",
+      "items": { "$ref": "chronicle_summary.schema.json" },
+      "description": "End-of-session summaries. chronicle_export must contain only public-safe summaries."
+    },
+    "audio_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packs", "custom_files"],
+      "properties": {
+        "packs": { "type": "array", "items": { "type": "string" }, "description": "Referenced audio pack ids, e.g. 'base_dungeon_v1'." },
+        "custom_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "kind"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^res://assets/(images|audio)/.+" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "kind": { "type": "string", "enum": ["portrait", "figurine", "ambience", "sfx"] }
+            }
+          },
+          "description": "Custom user art/audio embedded inside the .zip variant (bundle.json + files). Verified by sha256 on import before writing to user://custom_assets/."
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "description": "Present only when bundle_type == 'local_profile': device settings (display name, volume, recent non-secret rooms).",
+      "additionalProperties": false,
+      "required": ["display_name", "audio", "language", "recent_rooms"],
+      "properties": {
+        "display_name": { "type": "string", "maxLength": 32 },
+        "gm_name": { "type": "string", "maxLength": 32 },
+        "room_name_default": { "type": "string", "maxLength": 48 },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["master_volume", "muted"],
+          "properties": {
+            "master_volume": { "type": "number", "minimum": 0, "maximum": 1 },
+            "muted": { "type": "boolean" }
+          }
+        },
+        "language": { "type": "string" },
+        "recent_rooms": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["room_name", "short_code", "last_role", "played_at"],
+            "properties": {
+              "room_name": { "type": "string" },
+              "short_code": { "type": "string" },
+              "routing_code": { "type": "string" },
+              "last_role": { "type": "string", "enum": ["gm", "player"] },
+              "played_at": { "type": "string" }
+            }
+          }
+        },
+        "updated_at": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "bundle_type": { "const": "local_profile" } } },
+      "then": { "required": ["profile"] }
+    },
+    {
+      "if": { "properties": { "bundle_type": { "const": "campaign_snapshot" } } },
+      "then": { "required": ["campaigns", "characters"] }
+    }
+  ]
+}

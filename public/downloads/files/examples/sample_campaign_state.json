@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0.0",
+  "campaign_id": "camp_7f2a91",
+  "session_meta": {
+    "campaign_id": "camp_7f2a91",
+    "title": "Table at the Sunken Gatehouse",
+    "status": "active",
+    "active_map_id": "map_dungeon_proto_01",
+    "round_number": 0,
+    "turn_index": 0,
+    "combat_mode": false,
+    "audio_state": {
+      "ambience_id": "amb_dungeon_deep",
+      "master_volume": 0.8,
+      "muted": false
+    }
+  },
+  "preloaded_maps": [
+    {
+      "map_id": "map_dungeon_proto_01",
+      "schema_version": "1.0.0",
+      "scenario_template_id": "dungeon",
+      "public_title": "Stone Gatehouse",
+      "gm_title": "Goblin ambush — false shrine (UNREVEALED)",
+      "level_range": {
+        "min": 1,
+        "max": 3
+      },
+      "hook_public": "Smoke rises from the ruined gatehouse at dusk.",
+      "dm_hook_notes": "Goblins hide behind pillars; mimic in vault hall.",
+      "ambience": {
+        "ambience_id": "amb_dungeon_deep",
+        "volume": 0.7
+      },
+      "lighting": {
+        "ambient_darkness": 0.85,
+        "ambient_tint_hex": "#1b2030",
+        "firelight_glow": true
+      },
+      "grid": {
+        "width_squares": 24,
+        "height_squares": 18,
+        "cell_size_ft": 5,
+        "fog_mode": "fog_of_war",
+        "lights": [
+          {
+            "light_id": "l1",
+            "pos": {
+              "x": 6.0,
+              "y": 5.0
+            },
+            "radius_ft": 30,
+            "color_hex": "#ffb86b",
+            "lit": true
+          }
+        ],
+        "render_scale_px_per_square": 256
+      },
+      "generator": {
+        "algorithm_id": "rooms_corridors_loops_v1",
+        "procedural_seed": 90210,
+        "room_count_target": 6,
+        "branch_factor": 2.0,
+        "loop_chance": 0.35,
+        "dead_end_ratio": 0.2
+      },
+      "terrain_layers": [
+        {
+          "layer_id": "base",
+          "name": "floor",
+          "cells": [
+            {
+              "x": 4,
+              "y": 5,
+              "terrain_id": "floor_flagstone",
+              "texture_path": "res://assets/images/maps/dungeon/tile_dungeon_floor_stone.png",
+              "difficult_terrain": false,
+              "blocks_movement": false,
+              "blocks_sight": false
+            }
+          ]
+        }
+      ],
+      "dm_notes": "Secret door on north wall.",
+      "updated_at": "2026-12-29T01:00:00Z"
+    }
+  ],
+  "seats": [
+    {
+      "seat_id": "seat_3",
+      "peer_id": 2001,
+      "player_name": "Alex",
+      "character_id": "char_9f8a1c",
+      "figurine_entity_id": "ent_fig_seat_2001",
+      "connected": true,
+      "ready": true,
+      "peer_token_hash": null
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "ent_o",
+      "kind": "creature",
+      "public_name": "Ogre",
+      "gm_name": null,
+      "visibility": "visible",
+      "size_squares": 2,
+      "pos": {
+        "x": 9.0,
+        "y": 9.0
+      },
+      "conditions": [],
+      "hp": {
+        "current": 29,
+        "max": 59
+      },
+      "seat_owner_id": null,
+      "character_id": null,
+      "mini_texture": "tokens/mini_goblin_raider.png",
+      "gm_only": {
+        "notes": "",
+        "secret_hp_override": null,
+        "assigned_loot_ids": [],
+        "stat_block_overrides": {}
+      },
+      "inventory": []
+    },
+    {
+      "entity_id": "ent_g",
+      "kind": "creature",
+      "public_name": "Hooded Figure",
+      "gm_name": "Goblin boss",
+      "visibility": "hidden",
+      "size_squares": 1,
+      "pos": {
+        "x": 14.0,
+        "y": 6.0
+      },
+      "conditions": [],
+      "hp": {
+        "current": 7,
+        "max": 7
+      },
+      "seat_owner_id": null,
+      "character_id": null,
+      "mini_texture": null,
+      "gm_only": {
+        "notes": "surprise round",
+        "secret_hp_override": null,
+        "assigned_loot_ids": [
+          "loot_1"
+        ],
+        "stat_block_overrides": {}
+      },
+      "inventory": []
+    }
+  ],
+  "chronicle_entries": [
+    {
+      "id": "chr_a1",
+      "timestamp": "2026-12-29T01:00:00Z",
+      "channel": "story",
+      "audience": "all",
+      "payload": {
+        "text": "The party descends."
+      },
+      "undo_ref_id": null
+    },
+    {
+      "id": "chr_b2",
+      "timestamp": "2026-12-29T01:00:00Z",
+      "channel": "rolls",
+      "audience": "gm_only",
+      "payload": {
+        "expr": "1d20+4",
+        "total": 23
+      },
+      "undo_ref_id": null
+    }
+  ],
+  "gm_undo_stack": [
+    {
+      "seq": 1,
+      "inverse": {
+        "op": "remove_entry",
+        "entry_id": "chr_a1"
+      }
+    }
+  ],
+  "rules": {
+    "ruleset": "dnd_5e_2024",
+    "homebrew_allowed": false,
+    "paused": false
+  },
+  "dm_notes_global": "West brazier is a lever."
+}

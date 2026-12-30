@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MapState (GM map file, used inside CampaignState.preloaded_maps) — v1.0.0",
+  "description": "GM-only map definition. NEVER sent verbatim to players — only the ACTIVE map's projection reaches players (STATE_SNAPSHOT_PLAYER / MAP_SWITCH), and terrain only for explored ∪ visible squares. Entities (NPCs/creatures/loot/doors/hazards with visibility + gm_only blocks) live on CampaignState.entities, not here. Asset paths restricted to res://assets/images (png) and res://assets/audio (ogg/wav). Generator seed stays GM-side: sending it would let clients regenerate unrevealed rooms offline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "map_id", "schema_version", "scenario_template_id", "public_title", "gm_title",
+    "level_range", "hook_public", "dm_hook_notes", "ambience", "lighting", "grid",
+    "generator", "terrain_layers", "dm_notes", "updated_at"
+  ],
+  "properties": {
+    "map_id": { "type": "string", "minLength": 3, "maxLength": 64, "x-secrecy": "gm_only_storage_id" },
+    "schema_version": { "const": "1.0.0" },
+    "scenario_template_id": {
+      "type": "string",
+      "enum": ["dungeon", "forest", "tavern", "city", "cave", "castle_keep", "ruins", "dragon_lair", "crypt", "swamp", "wizard_tower", "ship_deck"],
+      "description": "12 classic scenario templates — opened only inside GM scenario tools, never listed on the Main Menu home screen."
+    },
+    "public_title": { "type": "string", "maxLength": 64, "x-secrecy": "public_when_active" },
+    "gm_title": { "type": "string", "maxLength": 96, "x-secrecy": "gm_only", "description": "May spoil ('Cult Ambush in False Shrine'). Never synced." },
+    "level_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "max": { "type": "integer", "minimum": 1, "maximum": 20 }
+      }
+    },
+    "hook_public": { "type": "string", "maxLength": 2000, "x-secrecy": "share_only_if_gm_sends" },
+    "dm_hook_notes": { "type": "string", "maxLength": 8000, "x-secrecy": "gm_only" },
+    "ambience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ambience_id", "volume"],
+      "properties": {
+        "ambience_id": { "type": "string", "pattern": "^(res://assets/audio/.+\\.(ogg|wav)|[a-z0-9_]+)$", "description": "res://assets/audio/... path OR audio pack id from export bundle audio_manifest.packs (e.g. base_dungeon_v1)." },
+        "volume": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "x-secrecy": "gm_only_until_map_active",
+      "description": "Even ambience filenames of preloaded maps can hint at encounters — only the active map's AUDIO_CUE reaches players."
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ambient_darkness", "ambient_tint_hex", "firelight_glow"],
+      "properties": {
+        "ambient_darkness": { "type": "number", "minimum": 0, "maximum": 1 },
+        "ambient_tint_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "firelight_glow": { "type": "boolean" }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width_squares", "height_squares", "cell_size_ft", "fog_mode", "lights"],
+      "properties": {
+        "width_squares": { "type": "integer", "minimum": 8, "maximum": 256 },
+        "height_squares": { "type": "integer", "minimum": 8, "maximum": 256 },
+        "cell_size_ft": { "const": 5 },
+        "fog_mode": { "type": "string", "enum": ["fog_of_war", "reveal_all", "gm_override"] },
+        "lights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["light_id", "pos", "radius_ft", "color_hex", "lit"],
+            "properties": {
+              "light_id": { "type": "string" },
+              "pos": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y"],
+                "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+              },
+              "radius_ft": { "type": "integer", "minimum": 0, "maximum": 120 },
+              "color_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "lit": { "type": "boolean" }
+            }
+          }
+        },
+        "render_scale_px_per_square": { "type": "integer", "const": 256, "description": "ASSET_LIST standard: 256x256 logical px per 5-ft square (512px source tiles give 2x density)." }
+      },
+      "x-secrecy": "bounds_gm_only",
+      "description": "width/height squares are NOT sent to players (camera bounds would reveal unexplored wing footprint)."
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm_id", "procedural_seed", "room_count_target", "branch_factor", "loop_chance", "dead_end_ratio"],
+      "x-secrecy": "gm_only",
+      "properties": {
+        "algorithm_id": { "type": "string", "const": "rooms_corridors_loops_v1" },
+        "procedural_seed": { "type": "integer", "minimum": 0 },
+        "room_count_target": { "type": "integer", "minimum": 3, "maximum": 80 },
+        "branch_factor": { "type": "number", "minimum": 1, "maximum": 6 },
+        "loop_chance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "dead_end_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "description": "NEVER synced — seed + params would let a client regenerate the whole map offline."
+    },
+    "terrain_layers": {
+      "type": "array",
+      "description": "Layered terrain (base floor, water overlay, difficulty marks...). Projected to players ONLY for explored ∪ visible squares.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["layer_id", "name", "cells"],
+        "properties": {
+          "layer_id": { "type": "string" },
+          "name": { "type": "string" },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["x", "y", "terrain_id", "texture_path", "difficult_terrain", "blocks_movement", "blocks_sight"],
+              "properties": {
+                "x": { "type": "integer", "minimum": 0 },
+                "y": { "type": "integer", "minimum": 0 },
+                "terrain_id": { "type": "string", "enum": ["floor_flagstone", "floor_moss", "wall_masonry", "water_shallow", "door", "rubble", "stairs_down", "grass", "dirt", "wood_plank", "lava", "pit"] },
+                "texture_path": { "type": "string", "pattern": "^res://assets/images/.+\\.png$" },
+                "difficult_terrain": { "type": "boolean" },
+                "blocks_movement": { "type": "boolean" },
+                "blocks_sight": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dm_notes": { "type": "string", "x-secrecy": "gm_only" },
+    "updated_at": { "type": "string" }
+  }
+}

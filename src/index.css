@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+:root {
+  --parchment-img: none;
+  --parch-cream: #f3e3c3;
+  --parch-ink: #2b1b12;
+  --oxblood: #6b1f1a;
+  --oxblood-deep: #47120e;
+  --gold: #c89d45;
+  --gold-soft: #e2c277;
+  --ink-muted: #664a31;
+}
+
+html, body {
+  background-color: #150b07;
+  color: #f0dfc1;
+  font-family: 'EBGaramond', 'EB Garamond', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Cinzel', 'Cinzel', Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.025em;
+}
+.font-body {
+  font-family: 'EBGaramond', 'EB Garamond', Georgia, serif;
+}
+.font-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* Dark handoff-codex chrome on top of external oak table texture */
+.codex-card {
+  background: rgba(27, 16, 10, 0.90);
+  border: 1px solid rgba(200, 157, 69, 0.32);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 220, 150, 0.05);
+  color: #f1dfc0;
+}
+.codex-card-light {
+  background: rgba(45, 28, 17, 0.86);
+  border: 1px solid rgba(200, 157, 69, 0.26);
+  border-radius: 10px;
+  color: #f1dfc0;
+}
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(200,157,69,0) 0%, rgba(200,157,69,0.65) 50%, rgba(200,157,69,0) 100%);
+}
+.nav-tab {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  color: #dcc496;
+  background: rgba(33, 20, 12, 0.82);
+  border: 1px solid rgba(200, 157, 69, 0.25);
+  transition: all 0.16s ease;
+}
+.nav-tab:hover {
+  background: rgba(74, 41, 22, 0.9);
+  color: #f8e9c8;
+  border-color: rgba(200, 157, 69, 0.6);
+}
+.nav-tab-active {
+  background: rgba(107, 31, 26, 0.92) !important;
+  color: #fff3d6 !important;
+  border-color: rgba(226, 194, 119, 0.85) !important;
+  box-shadow: 0 0 20px rgba(107, 31, 26, 0.45), inset 0 1px 0 rgba(255, 230, 170, 0.2);
+}
+.btn-gold-dark {
+  background: linear-gradient(180deg, rgba(115,72,28,0.92), rgba(70,41,18,0.95));
+  color: #fbe9c4;
+  border: 1px solid rgba(226, 194, 119, 0.62);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,230,170,0.25);
+  transition: all 0.15s ease;
+}
+.btn-gold-dark:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.btn-outline-gold {
+  background: rgba(24, 14, 8, 0.8);
+  color: #ecd5a8;
+  border: 1px solid rgba(200, 157, 69, 0.48);
+  transition: all 0.15s ease;
+}
+.btn-outline-gold:hover {
+  background: rgba(60, 35, 18, 0.95);
+  border-color: rgba(226, 194, 119, 0.85);
+}
+
+/* Godot screen surface — strictly external PNG textures for parchment, no drawn flat squares */
+.godot-screen {
+  color: #2b1b12;
+  font-family: 'EBGaramond', Georgia, serif;
+}
+.godot-panel {
+  background-image: var(--parchment-img);
+  background-size: cover;
+  background-position: center;
+  color: #2b1b12;
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 1px rgba(104, 62, 25, 0.55),
+    inset 0 0 0 1px rgba(255, 248, 225, 0.25),
+    0 12px 30px rgba(0, 0, 0, 0.5);
+}
+.godot-inner {
+  background-image: var(--parchment-img);
+  background-size: 138%;
+  background-position: center;
+  color: #2b1b12;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 1px rgba(125, 78, 32, 0.45),
+    inset 0 0 16px rgba(124, 74, 24, 0.2);
+}
+.godot-btn {
+  background-image: var(--btn-plaque);
+  background-size: 100% 100%;
+  background-color: transparent;
+  color: #f8ebd0;
+  text-shadow: 0 1px 2px #220604, 0 0 4px rgba(34, 6, 4, 0.85);
+  font-family: 'EBGaramond', Georgia, serif;
+  font-weight: 650;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(110, 62, 28, 0.6),
+    inset 0 0 18px rgba(128, 78, 28, 0.2),
+    0 3px 7px rgba(45, 20, 6, 0.3);
+  transition: box-shadow 0.14s ease, transform 0.08s ease, background-size 0.14s ease;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.godot-btn:hover {
+  box-shadow:
+    0 0 0 2px rgba(184, 137, 59, 0.9),
+    inset 0 0 26px rgba(205, 152, 56, 0.3),
+    0 4px 12px rgba(45, 20, 6, 0.35);
+}
+.godot-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 1px rgba(95, 50, 20, 0.75), inset 0 0 22px rgba(92, 45, 12, 0.35);
+}
+.godot-btn-primary {
+  background-image: var(--btn-plaque);
+  background-size: 100% 100%;
+  background-color: transparent;
+  color: #f8ecd0;
+  text-shadow: 0 1px 2px #220604, 0 0 4px rgba(34, 6, 4, 0.9);
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(52, 12, 8, 0.8),
+    0 0 0 3px rgba(200, 157, 69, 0.35),
+    0 4px 10px rgba(30, 8, 4, 0.38);
+  transition: all 0.14s ease;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.godot-btn-primary:hover {
+  background-color: transparent;
+  box-shadow: 0 0 0 1px rgba(52, 12, 8, 0.8), 0 0 0 3px rgba(210, 170, 80, 0.55), 0 6px 16px rgba(30, 8, 4, 0.45);
+}
+.godot-input {
+  background-image: var(--parchment-img);
+  background-size: 145%;
+  background-color: #fbf1db;
+  color: #2b1b12;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(118, 72, 28, 0.55), inset 0 2px 6px rgba(90, 50, 15, 0.12);
+  font-family: 'EBGaramond', Georgia, serif;
+  outline: none;
+}
+.godot-input:focus {
+  box-shadow: inset 0 0 0 2px rgba(155, 98, 30, 0.85), 0 0 0 3px rgba(200, 157, 69, 0.25);
+}
+
+.device-bezel {
+  background: linear-gradient(160deg, #2c2724 0%, #151211 45%, #25201d 100%);
+  border: 1px solid rgba(200, 157, 69, 0.45);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 225, 160, 0.12);
+}
+
+@keyframes waterDrift {
+  0% { background-position: 0px 0px; }
+  100% { background-position: 256px 256px; }
+}
+.water-tile-anim {
+  background-image: var(--water-img, none);
+  background-repeat: repeat;
+  animation: waterDrift 22s linear infinite;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(22, 12, 7, 0.7);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(154, 110, 48, 0.65);
+  border-radius: 6px;
+  border: 2px solid rgba(22, 12, 7, 0.8);
+}
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 157, 69, 0.38);
+  color: #edd6aa;
+  background: rgba(36, 22, 12, 0.85);
+  white-space: nowrap;
+}

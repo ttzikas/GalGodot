@@ -1,0 +1,258 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/table_session.gd" id="1_ts"]
+[ext_resource type="Texture2D" path="res://assets/images/ui/ui_bg_main_menu.webp" id="2_bg"]
+
+[node name="TableSession" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ts")
+label_room_code = NodePath("TopBar/LabelRoomCode")
+label_role = NodePath("TopBar/LabelRole")
+btn_pause_resume = NodePath("TopBar/BtnPauseResume")
+btn_combat_toggle = NodePath("TopBar/BtnCombatToggle")
+btn_toggle_chronicle = NodePath("TopBar/BtnToggleChronicle")
+btn_leave_session = NodePath("TopBar/BtnLeaveSession")
+paused_banner = NodePath("PausedBanner")
+btn_floating_dice = NodePath("FloatingControls/BtnFloatingDice")
+dice_select = NodePath("FloatingControls/DiceSelect")
+btn_hidden_dm_roll = NodePath("FloatingControls/BtnHiddenDmRoll")
+btn_mic_toggle = NodePath("FloatingControls/BtnMicToggle")
+roll_toast = NodePath("RollToast")
+label_roll_toast = NodePath("RollToast/LabelRollToast")
+chronicle_console = NodePath("ChronicleConsole")
+filter_dropdown = NodePath("ChronicleConsole/Layout/FilterTabs")
+log_text = NodePath("ChronicleConsole/Layout/LogRichText")
+input_narration = NodePath("ChronicleConsole/Layout/InputRow/InputNarration")
+btn_send_log = NodePath("ChronicleConsole/Layout/InputRow/BtnSendLog")
+map_snapshot_label = NodePath("MapViewport/SnapshotPanel/SnapshotLabel")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MapViewport" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 160.0
+offset_right = -14.0
+offset_bottom = -176.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SnapshotPanel" type="PanelContainer" parent="MapViewport"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SnapshotLabel" type="RichTextLabel" parent="MapViewport/SnapshotPanel"]
+layout_mode = 2
+theme_override_colors/default_color = Color(0.168627, 0.105882, 0.0705882, 1)
+theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/bold_font_size = 22
+bbcode_enabled = true
+
+[node name="TopBar" type="HFlowContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 132.0
+grow_horizontal = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="LabelRoomCode" type="Label" parent="TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.972549, 0.921569, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.04, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Room: OFFLINE"
+vertical_alignment = 1
+
+[node name="LabelRole" type="Label" parent="TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.882353, 0.760784, 0.462745, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.04, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Player"
+vertical_alignment = 1
+
+[node name="BtnPauseResume" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(120, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Pause"
+
+[node name="BtnCombatToggle" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Start Combat"
+
+[node name="BtnToggleChronicle" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(140, 56)
+layout_mode = 2
+theme_type_variation = &"IronButton"
+theme_override_font_sizes/font_size = 22
+text = "Chronicle"
+
+[node name="BtnLeaveSession" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(110, 56)
+layout_mode = 2
+theme_type_variation = &"IronButton"
+theme_override_font_sizes/font_size = 22
+text = "Leave"
+
+[node name="PausedBanner" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 168.0
+offset_right = 300.0
+offset_bottom = 264.0
+grow_horizontal = 2
+
+[node name="LabelPaused" type="Label" parent="PausedBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.619608, 0.109804, 0.0862745, 1)
+theme_override_font_sizes/font_size = 24
+text = "PAUSED — the GM has paused the session. Actions are locked."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RollToast" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 276.0
+offset_right = 300.0
+offset_bottom = 364.0
+grow_horizontal = 2
+
+[node name="LabelRollToast" type="Label" parent="RollToast"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "DM rolled"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ChronicleConsole" type="PanelContainer" parent="."]
+visible = false
+self_modulate = Color(1, 1, 1, 0.86)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -700.0
+offset_right = -14.0
+offset_bottom = -184.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Layout" type="VBoxContainer" parent="ChronicleConsole"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FilterTabs" type="OptionButton" parent="ChronicleConsole/Layout"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"IronButton"
+theme_override_font_sizes/font_size = 22
+
+[node name="LogRichText" type="RichTextLabel" parent="ChronicleConsole/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.168627, 0.105882, 0.0705882, 1)
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+bbcode_enabled = true
+scroll_following = true
+
+[node name="InputRow" type="HBoxContainer" parent="ChronicleConsole/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InputNarration" type="LineEdit" parent="ChronicleConsole/Layout/InputRow"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Narrate / table talk…"
+
+[node name="BtnSendLog" type="Button" parent="ChronicleConsole/Layout/InputRow"]
+custom_minimum_size = Vector2(130, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Send"
+
+[node name="FloatingControls" type="HFlowContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -164.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="DiceSelect" type="OptionButton" parent="FloatingControls"]
+custom_minimum_size = Vector2(130, 64)
+layout_mode = 2
+theme_type_variation = &"IronButton"
+theme_override_font_sizes/font_size = 22
+
+[node name="BtnFloatingDice" type="Button" parent="FloatingControls"]
+custom_minimum_size = Vector2(130, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Roll"
+
+[node name="BtnHiddenDmRoll" type="Button" parent="FloatingControls"]
+custom_minimum_size = Vector2(230, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "DM Roll (Hidden)"
+
+[node name="BtnMicToggle" type="Button" parent="FloatingControls"]
+custom_minimum_size = Vector2(190, 64)
+layout_mode = 2
+theme_type_variation = &"IronButton"
+theme_override_font_sizes/font_size = 22
+text = "Mic: OFF"

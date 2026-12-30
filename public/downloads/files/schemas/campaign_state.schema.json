@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CampaignState (GM Host Authoritative) — v1.0.0",
+  "description": "The ONE authoritative campaign object, stored only on the GM device (user://save_data/campaigns/<campaign_id>/campaign_state.tcjson) and held in GM RAM while hosting. NEVER serialized wholesale to player peers: every outbound packet is built by project_for_player(campaign_state, peer_id, role) from allowlisted fields. Players only ever receive STATE_SNAPSHOT_PLAYER / ENTITY_UPSERT / MAP_SWITCH / COMBAT_SYNC / AUDIO_CUE / ROLL_TOAST / CHRONICLE_APPEND payloads (net_message.schema.json). preloaded_maps are never sent until their map becomes active via MAP_SWITCH. Hidden entities (visibility == 'hidden') are omitted and produce ENTITY_REMOVE when hidden. gm_only blocks, gm_undo_stack, peer tokens and generator seeds never leave the GM.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "campaign_id", "session_meta", "preloaded_maps", "seats", "chronicle_entries", "gm_undo_stack", "rules"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "campaign_id": { "type": "string", "pattern": "^camp_[a-z0-9]{4,32}$" },
+    "session_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campaign_id", "title", "status", "active_map_id", "round_number", "turn_index", "combat_mode", "audio_state"],
+      "properties": {
+        "campaign_id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 96, "x-secrecy": "gm_only_title", "description": "GM working title (may spoil). Players receive per-map public_title only." },
+        "status": { "type": "string", "enum": ["active", "paused", "completed"] },
+        "active_map_id": { "type": ["string", "null"], "x-secrecy": "gm_only", "description": "Storage id of active map. Players only see the opaque map_instance_token generated per MAP_SWITCH." },
+        "round_number": { "type": "integer", "minimum": 0 },
+        "turn_index": { "type": "integer", "minimum": 0 },
+        "combat_mode": { "type": "boolean" },
+        "audio_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ambience_id", "master_volume", "muted"],
+          "properties": {
+            "ambience_id": { "type": ["string", "null"], "description": "res://assets/audio/... path or audio pack id (audio_manifest.packs)." },
+            "master_volume": { "type": "number", "minimum": 0, "maximum": 1 },
+            "muted": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "preloaded_maps": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 12,
+      "items": { "$ref": "map_state.schema.json" },
+      "x-secrecy": "gm_only",
+      "description": "3-4+ maps prepared ahead. Only active_map_id is eligible for player sync (via MAP_SWITCH projected snapshot). Count, names, ids and contents NEVER leave the GM."
+    },
+    "seats": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seat_id", "peer_id", "player_name", "character_id", "figurine_entity_id", "connected", "ready", "peer_token_hash"],
+        "properties": {
+          "seat_id": { "type": "string" },
+          "peer_id": { "type": "integer", "minimum": 1 },
+          "player_name": { "type": "string", "maxLength": 32 },
+          "character_id": { "type": ["string", "null"] },
+          "figurine_entity_id": { "type": ["string", "null"] },
+          "connected": { "type": "boolean" },
+          "ready": { "type": "boolean" },
+          "peer_token_hash": { "type": ["string", "null"], "x-secrecy": "gm_only", "description": "SHA-256 of the in-memory session peer_token (raw token sent ONLY to its owner in WELCOME, kept in GM RAM, never persisted across rooms, never sent to other peers)." }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "description": "All entities on the ACTIVE map (players' figurines, NPCs, creatures, loot piles, doors, hazards). Entities on preloaded-but-inactive maps are not listed here until MAP_SWITCH.",
+      "items": { "$ref": "#/$defs/entity" }
+    },
+    "chronicle_entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/chronicleEntry" }
+    },
+    "gm_undo_stack": {
+      "type": "array",
+      "x-secrecy": "gm_only",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seq", "inverse"],
+        "properties": {
+          "seq": { "type": "integer", "minimum": 1 },
+          "inverse": { "type": "object", "description": "Inverse patch (e.g. {op:'remove_entry', entry_id} or {op:'restore_entity', entity})." }
+        }
+      },
+      "description": "Every GM mutation increments seq and pushes an inverse patch here (undo journal). Never synced."
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleset", "homebrew_allowed", "paused"],
+      "properties": {
+        "ruleset": { "const": "dnd_5e_2024" },
+        "homebrew_allowed": { "type": "boolean", "default": false, "description": "Room-level gate. Character record homebrew_enabled is honored server-side only when this is true (GM confirmed warning). Player-side JSON edits cannot flip this." },
+        "paused": { "type": "boolean", "default": false, "description": "Pause/Resume mode. Server rejects all mutation intents while paused (TABLE_TALK and RESYNC_REQUEST still allowed)." }
+      }
+    },
+    "dm_notes_global": { "type": "string", "x-secrecy": "gm_only" }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity_id", "kind", "public_name", "visibility", "size_squares", "pos", "conditions", "hp", "gm_only", "inventory"],
+      "properties": {
+        "entity_id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["player", "npc", "creature", "loot_pile", "door", "hazard"] },
+        "public_name": { "type": "string", "maxLength": 64, "description": "What players see ('Hooded Figure', never the spoiler name)." },
+        "gm_name": { "type": ["string", "null"], "x-secrecy": "gm_only" },
+        "visibility": { "type": "string", "enum": ["visible", "hidden", "revealed_partial"] },
+        "size_squares": { "type": "integer", "enum": [1, 2, 3, 4], "description": "1 = Medium/Small, 2 = Large, 3 = Huge, 4 = Gargantuan." },
+        "pos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y"],
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        },
+        "conditions": { "type": "array", "items": { "type": "string" } },
+        "hp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["current", "max"],
+          "properties": {
+            "current": { "type": "integer" },
+            "max": { "type": "integer", "minimum": 1 }
+          },
+          "x-secrecy": "gm_only_raw_values",
+          "description": "Players NEVER receive raw hp — only computed hp_band ('healthy' | 'bloodied' | 'critical' | 'down')."
+        },
+        "seat_owner_id": { "type": ["string", "null"] },
+        "character_id": { "type": ["string", "null"] },
+        "mini_texture": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_\\-./]+\\.png$", "x-secrecy": "hidden_entities_never_send_texture_path" },
+        "gm_only": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["notes", "secret_hp_override", "assigned_loot_ids", "stat_block_overrides"],
+          "properties": {
+            "notes": { "type": "string" },
+            "secret_hp_override": { "type": ["integer", "null"] },
+            "assigned_loot_ids": { "type": "array", "items": { "type": "string" } },
+            "stat_block_overrides": { "type": "object" }
+          },
+          "x-secrecy": "gm_only",
+          "description": "Entire block stripped by project_for_player. Player entity DTO contains name, size_squares, pos, conditions, hp_band ONLY (+ public loot labels for visible loot_piles)."
+        },
+        "inventory": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "NPC/creature carried items, transferable between players and NPCs via INTENT_LOOT_ACTION (validated by GM; unrevealed contents stay gm_only until transferred/revealed)."
+        }
+      }
+    },
+    "chronicleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timestamp", "channel", "audience", "payload", "undo_ref_id"],
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "channel": { "type": "string", "enum": ["story", "rolls", "combat", "table_talk"], "description": "Chronicle Console filters." },
+        "audience": { "type": "string", "enum": ["all", "gm_only"] },
+        "payload": { "type": "object" },
+        "undo_ref_id": { "type": ["string", "null"] }
+      },
+      "description": "Only audience == 'all' entries are sent via CHRONICLE_APPEND / STATE_SNAPSHOT_PLAYER. gm_only entries (secret rolls with full values, DM story notes) stay on GM."
+    }
+  }
+}

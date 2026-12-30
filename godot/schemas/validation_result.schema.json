@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ValidationResult — CharacterValidator.validate_character() output",
+  "description": "Pure deterministic result. standard mode: errors block Save (parchment modal grouped by category). homebrew mode: blocking errors move to homebrew_overrides and require deliberate confirmation; build_homebrew_ack_records() writes code+timestamp into character.homebrew_violations_ack for GM inspection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_valid",
+    "can_save",
+    "homebrew_enabled",
+    "requires_homebrew_confirmation",
+    "errors",
+    "homebrew_overrides",
+    "warnings"
+  ],
+  "properties": {
+    "is_valid": {
+      "type": "boolean"
+    },
+    "can_save": {
+      "type": "boolean"
+    },
+    "homebrew_enabled": {
+      "type": "boolean"
+    },
+    "requires_homebrew_confirmation": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "homebrew_overrides": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/issue"
+          },
+          {
+            "type": "object",
+            "required": [
+              "requires_ack"
+            ],
+            "properties": {
+              "requires_ack": {
+                "const": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/warning"
+      }
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "category",
+        "field",
+        "message",
+        "rule_ref",
+        "suggested_fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "e.g. EQUIP_TWO_HANDED_CONFLICT, ABILITY_POINT_BUY_EXCEEDED, ATTUNEMENT_LIMIT_EXCEEDED, SKILL_PROF_CAP_EXCEEDED"
+        },
+        "severity": {
+          "const": "blocking"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "abilities",
+            "skills",
+            "feats",
+            "spellcasting",
+            "equipment",
+            "inventory",
+            "general"
+          ]
+        },
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "rule_ref": {
+          "type": "string",
+          "description": "e.g. 'PHB 2024: Weapon Properties (Two-Handed)'"
+        },
+        "suggested_fix": {
+          "type": "string"
+        }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "category",
+        "field",
+        "message",
+        "rule_ref"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "const": "warning"
+        },
+        "category": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "rule_ref": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

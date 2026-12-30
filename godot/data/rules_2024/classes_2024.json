@@ -1,0 +1,86 @@
+{
+  "_comment": "STARTER 2024 class tables for the validation engine. Verify against your PHB 2024 copy — edits here require NO code changes. 'prepared' modes: ability_plus_level, ability_plus_half_level, ability_plus_third_level, known_table. Step tables use highest key <= level.",
+  "_progression": {
+    "full": { "1": 1, "3": 2, "5": 3, "7": 4, "9": 5, "11": 6, "13": 7, "15": 8, "17": 9 },
+    "half": { "2": 1, "5": 2, "9": 3, "13": 4, "17": 5 },
+    "third": { "3": 1, "7": 2, "13": 3, "19": 4 }
+  },
+  "Barbarian": {
+    "skill_choices": 2, "caster": "none", "expertise_grants": {}, "cantrips_by_level": {}, "prepared": null
+  },
+  "Bard": {
+    "skill_choices": 3, "caster": "full",
+    "expertise_grants": { "1": 2, "10": 4 },
+    "cantrips_by_level": { "1": 2, "4": 3, "10": 4 },
+    "prepared": {
+      "mode": "known_table",
+      "table": { "1": 4, "2": 5, "3": 6, "4": 7, "5": 8, "6": 9, "7": 10, "8": 11, "9": 12, "10": 13 }
+    }
+  },
+  "Cleric": {
+    "skill_choices": 2, "caster": "full",
+    "expertise_grants": {},
+    "cantrips_by_level": { "1": 5 },
+    "prepared": { "mode": "ability_plus_level", "ability": "wis" }
+  },
+  "Druid": {
+    "skill_choices": 2, "caster": "full",
+    "expertise_grants": {},
+    "cantrips_by_level": { "1": 4 },
+    "prepared": { "mode": "ability_plus_level", "ability": "wis" }
+  },
+  "Fighter": {
+    "skill_choices": 2, "caster": "none",
+    "_note": "Eldritch Knight subclass upgrades to 'third' via RulesMeta2024.caster_kind_for().",
+    "expertise_grants": {},
+    "cantrips_by_level": { "3": 2 },
+    "prepared": { "mode": "ability_plus_third_level", "ability": "int" }
+  },
+  "Monk": {
+    "skill_choices": 2, "caster": "none", "expertise_grants": {}, "cantrips_by_level": {}, "prepared": null
+  },
+  "Paladin": {
+    "skill_choices": 2, "caster": "half",
+    "expertise_grants": {},
+    "cantrips_by_level": {},
+    "prepared": { "mode": "ability_plus_half_level", "ability": "wis" }
+  },
+  "Ranger": {
+    "skill_choices": 3, "caster": "half",
+    "expertise_grants": { "1": 1 },
+    "cantrips_by_level": {},
+    "prepared": { "mode": "ability_plus_half_level", "ability": "wis" }
+  },
+  "Rogue": {
+    "skill_choices": 4, "caster": "none",
+    "_note": "Arcane Trickster subclass upgrades to 'third'.",
+    "expertise_grants": { "1": 2, "6": 4 },
+    "cantrips_by_level": { "3": 2 },
+    "prepared": { "mode": "ability_plus_third_level", "ability": "int" }
+  },
+  "Sorcerer": {
+    "skill_choices": 2, "caster": "full",
+    "expertise_grants": {},
+    "cantrips_by_level": { "1": 4 },
+    "prepared": {
+      "mode": "known_table",
+      "table": { "1": 4, "2": 5, "3": 6, "4": 7, "5": 8, "6": 9, "7": 10, "8": 11, "9": 12, "10": 13 }
+    }
+  },
+  "Warlock": {
+    "skill_choices": 2, "caster": "full",
+    "_note": "Pact Magic slots tracked separately from the multiclass slot pool.",
+    "expertise_grants": {},
+    "cantrips_by_level": { "1": 4 },
+    "prepared": {
+      "mode": "known_table",
+      "table": { "1": 4, "2": 5, "3": 6, "4": 7, "5": 8, "6": 9, "7": 10, "8": 11, "9": 12, "10": 13 }
+    }
+  },
+  "Wizard": {
+    "skill_choices": 2, "caster": "full",
+    "expertise_grants": {},
+    "cantrips_by_level": { "1": 5 },
+    "prepared": { "mode": "ability_plus_level", "ability": "int" }
+  }
+}

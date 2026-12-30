@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chronicle Summary (end-of-session) + chronicle entry shapes — v1.0.0",
+  "description": "Root validates a GM-saved End-of-Session Chronicle Summary. gm_private_notes and source_transcript_ids are gm_only and structurally absent from summaryPublicView. chronicleEntryGM carries audience 'all' | 'gm_only' (matches CampaignState.chronicle_entries); only audience=='all' entries ever reach players (CHRONICLE_APPEND / STATE_SNAPSHOT_PLAYER). Hidden GM rolls: full diceResultGM stays in audience 'gm_only' entry; players got a ROLL_TOAST {kind:'gm_hidden', display:'DM rolled', total:null, breakdown:null} with no die values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary_id", "schema_version", "campaign_id", "session_number", "title", "public_title",
+    "started_at", "ended_at", "participants", "highlights", "narrative_public", "xp_awarded",
+    "loot_gained_public", "audio_cues_used", "gm_private_notes", "linked_map_public_titles",
+    "source_transcript_ids", "created_at"
+  ],
+  "properties": {
+    "summary_id": { "type": "string" },
+    "schema_version": { "const": "1.0.0" },
+    "campaign_id": { "type": "string" },
+    "session_number": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "maxLength": 120, "x-secrecy": "gm_only_may_spoil" },
+    "public_title": { "type": "string", "maxLength": 120 },
+    "started_at": { "type": "string" },
+    "ended_at": { "type": "string" },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seat_id", "player_name", "character_name"],
+        "properties": {
+          "seat_id": { "type": "string" },
+          "player_name": { "type": "string" },
+          "character_name": { "type": "string" }
+        }
+      }
+    },
+    "highlights": { "type": "array", "items": { "type": "string", "maxLength": 500 } },
+    "narrative_public": { "type": "string" },
+    "xp_awarded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["character_id", "character_name", "xp_amount"],
+        "properties": {
+          "character_id": { "type": "string" },
+          "character_name": { "type": "string" },
+          "xp_amount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "loot_gained_public": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_label", "qty", "recipient_name"],
+        "properties": {
+          "item_label": { "type": "string" },
+          "qty": { "type": "integer", "minimum": 1 },
+          "recipient_name": { "type": "string" }
+        }
+      }
+    },
+    "audio_cues_used": { "type": "array", "items": { "type": "string" } },
+    "gm_private_notes": { "type": "string", "x-secrecy": "gm_only" },
+    "linked_map_public_titles": { "type": "array", "items": { "type": "string" }, "description": "Public titles only — storage map_ids (which could match preloaded map ids) are never exported to players." },
+    "source_transcript_ids": { "type": "array", "items": { "type": "string" }, "x-secrecy": "gm_only" },
+    "created_at": { "type": "string" }
+  },
+  "$defs": {
+    "summaryPublicView": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Shape allowed inside chronicle_export bundles and shared-with-players summaries. No gm_private_notes, no campaign storage ids, no transcript ids.",
+      "required": ["summary_id", "session_number", "public_title", "started_at", "ended_at", "participants", "highlights", "narrative_public", "xp_awarded", "loot_gained_public", "linked_map_public_titles"],
+      "properties": {
+        "summary_id": { "type": "string" },
+        "session_number": { "type": "integer", "minimum": 1 },
+        "public_title": { "type": "string", "maxLength": 120 },
+        "started_at": { "type": "string" },
+        "ended_at": { "type": "string" },
+        "participants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["player_name", "character_name"],
+            "properties": {
+              "player_name": { "type": "string" },
+              "character_name": { "type": "string" }
+            }
+          }
+        },
+        "highlights": { "type": "array", "items": { "type": "string", "maxLength": 500 } },
+        "narrative_public": { "type": "string" },
+        "xp_awarded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["character_name", "xp_amount"],
+            "properties": {
+              "character_name": { "type": "string" },
+              "xp_amount": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "loot_gained_public": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["item_label", "qty", "recipient_name"],
+            "properties": {
+              "item_label": { "type": "string" },
+              "qty": { "type": "integer", "minimum": 1 },
+              "recipient_name": { "type": "string" }
+            }
+          }
+        },
+        "linked_map_public_titles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "chronicleEntryGM": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "timestamp", "channel", "audience", "payload", "undo_ref_id"],
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "channel": { "type": "string", "enum": ["story", "rolls", "combat", "table_talk"] },
+        "audience": { "type": "string", "enum": ["all", "gm_only"] },
+        "payload": { "type": "object" },
+        "undo_ref_id": { "type": ["string", "null"] }
+      }
+    },
+    "diceResultGM": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression", "rolls", "modifier", "total", "is_critical", "is_fumble", "target_value"],
+      "properties": {
+        "expression": { "type": "string" },
+        "rolls": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 100 } },
+        "modifier": { "type": "integer" },
+        "total": { "type": "integer" },
+        "advantage_mode": { "type": "string", "enum": ["normal", "advantage", "disadvantage"] },
+        "is_critical": { "type": "boolean" },
+        "is_fumble": { "type": "boolean" },
+        "target_value": { "type": ["integer", "null"], "x-secrecy": "gm_only", "description": "Target AC / save DC — never included in player-visible payloads." }
+      }
+    }
+  }
+}

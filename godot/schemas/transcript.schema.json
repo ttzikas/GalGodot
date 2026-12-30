@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Voice Transcript & Advisory Rule Suggestions (EN/ES, all dialects) — v1.0.0",
+  "description": "Speech stays strictly ADVISORY over LAN: mic captures English/Spanish dialect speech -> local transcript appended to CampaignState.chronicle_entries with channel 'table_talk' (audience 'gm_only' until GM shares). Rule parser extracts suggestions ('Goblin 2 takes 9 slashing', 'I rolled 18', 'saqué 15 de iniciativa'). Suggestions render as one-tap GM confirmation chips (Apply / Edit / Dismiss) and NEVER auto-apply: lethal damage, knockouts and hidden reveals always require explicit GM approval (apply_requires_gm_approval const true + status 'pending' until a human taps). Raw transcripts are GM-device local; never broadcast verbatim to players.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "transcript_id", "schema_version", "campaign_id", "session_id", "started_at", "ended_at",
+    "default_locale", "storage_scope", "consent_note_acknowledged_at", "segments"
+  ],
+  "properties": {
+    "transcript_id": { "type": "string" },
+    "schema_version": { "const": "1.0.0" },
+    "campaign_id": { "type": "string", "x-secrecy": "gm_only" },
+    "session_id": { "type": "string", "x-secrecy": "gm_only" },
+    "started_at": { "type": "string" },
+    "ended_at": { "type": ["string", "null"] },
+    "default_locale": { "type": "string", "pattern": "^(en|es)(-[A-Za-z0-9]{2,8})*$", "examples": ["en-US", "en-GB", "es-ES", "es-MX", "es-419"] },
+    "storage_scope": { "const": "gm_device_only" },
+    "consent_note_acknowledged_at": { "type": ["string", "null"], "description": "Table told transcription is active (in-person consent transparency)." },
+    "segments": { "type": "array", "items": { "$ref": "#/$defs/transcriptSegment" } }
+  },
+  "$defs": {
+    "transcriptSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment_id", "t_start_ms", "t_end_ms", "speaker_label", "locale", "raw_text", "suggestions", "chronicle_entry_id"],
+      "properties": {
+        "segment_id": { "type": "string" },
+        "t_start_ms": { "type": "integer", "minimum": 0 },
+        "t_end_ms": { "type": "integer", "minimum": 0 },
+        "speaker_label": { "type": "string", "maxLength": 48, "description": "User-editable label ('Marta (GM)') — no biometric voice identification." },
+        "locale": { "type": "string", "pattern": "^(en|es)(-[A-Za-z0-9]{2,8})*$" },
+        "dialect_note": { "type": "string", "maxLength": 64, "description": "e.g. 'Rioplatense (voseo)', 'Caribbean Spanish', 'UK English'." },
+        "raw_text": { "type": "string", "maxLength": 8000, "x-secrecy": "gm_only" },
+        "suggestions": { "type": "array", "items": { "$ref": "#/$defs/suggestedRuleEvent" } },
+        "chronicle_entry_id": { "type": ["string", "null"], "description": "table_talk chronicle entry this segment was appended as." }
+      }
+    },
+    "suggestedRuleEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suggestion_id", "kind", "target_hint_label", "resolved_entity_id", "expr", "flat_amount",
+        "confidence", "source_span", "status", "apply_requires_gm_approval", "reviewed_by_seat_id", "chronicle_entry_id"
+      ],
+      "properties": {
+        "suggestion_id": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["damage", "healing", "initiative", "knockout", "temp_hp", "condition", "death_save", "dice_roll_record", "xp_award", "story_note", "hidden_reveal"],
+          "description": "Includes the explicit user-requested kinds: damage, healing, initiative, knockouts."
+        },
+        "target_hint_label": { "type": "string", "maxLength": 64, "description": "As heard ('Goblin 2', 'el ogro', 'my character')." },
+        "resolved_entity_id": { "type": ["string", "null"], "description": "Suggested CampaignState entity match — GM confirms/edits in the chip before anything applies." },
+        "expr": { "type": ["string", "null"], "description": "Parsed dice expression ('2d6+3', '18'). Never guessed silently." },
+        "flat_amount": { "type": ["integer", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source_span": { "type": "string", "maxLength": 300, "x-secrecy": "gm_only" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "edited", "dismissed"] },
+        "apply_requires_gm_approval": { "const": true, "description": "Hard invariant: parser has NO direct state-mutation path. Lethal damage, knockouts and hidden_reveal chips additionally require explicit GM confirmation even after 'Edit'." },
+        "chip_labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["apply", "edit", "dismiss"],
+          "properties": {
+            "apply": { "type": "string" },
+            "edit": { "type": "string" },
+            "dismiss": { "type": "string" }
+          },
+          "description": "Localized one-tap chip labels (EN/ES)."
+        },
+        "reviewed_by_seat_id": { "type": ["string", "null"] },
+        "chronicle_entry_id": { "type": ["string", "null"], "description": "Set on acceptance: the chronicle entry produced by the GM-validated intent (source 'voice_confirmed')." }
+      }
+    }
+  }
+}

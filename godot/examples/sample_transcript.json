@@ -1,0 +1,44 @@
+{
+  "transcript_id": "tr_1",
+  "schema_version": "1.0.0",
+  "campaign_id": "camp_7f2a91",
+  "session_id": "sess_1",
+  "started_at": "2026-12-29T01:00:00Z",
+  "ended_at": "2026-12-29T03:00:00Z",
+  "default_locale": "es-ES",
+  "storage_scope": "gm_device_only",
+  "consent_note_acknowledged_at": "2026-12-29T01:00:00Z",
+  "segments": [
+    {
+      "segment_id": "seg_1",
+      "t_start_ms": 1000,
+      "t_end_ms": 4600,
+      "speaker_label": "Marta (GM)",
+      "locale": "es-AR",
+      "dialect_note": "Rioplatense Spanish",
+      "raw_text": "El goblin te pega y te hace doce puntos de daño.",
+      "suggestions": [
+        {
+          "suggestion_id": "sg_1",
+          "kind": "damage",
+          "target_hint_label": "Bram",
+          "resolved_entity_id": "ent_fig_seat_2001",
+          "expr": null,
+          "flat_amount": 12,
+          "confidence": 0.86,
+          "source_span": "te hace doce puntos de daño",
+          "status": "pending",
+          "apply_requires_gm_approval": true,
+          "chip_labels": {
+            "apply": "Apply",
+            "edit": "Edit",
+            "dismiss": "Dismiss"
+          },
+          "reviewed_by_seat_id": null,
+          "chronicle_entry_id": null
+        }
+      ],
+      "chronicle_entry_id": "chr_tt_9"
+    }
+  ]
+}

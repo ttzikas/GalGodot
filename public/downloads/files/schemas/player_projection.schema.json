@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PlayerProjection — maximum information a player device may hold (v1.0.0)",
+  "description": "Strict allowlist contract: additionalProperties:false at every depth. Guaranteed ABSENT: preloaded_maps (and their count/names/ambience), gm_only entity blocks, hidden entities (omitted; ENTITY_REMOVE on hide), raw creature hp (only hp_band), gm_name spoilers, stat_block_overrides, assigned_loot_ids, generator seed, map width/height bounds, gm_undo_stack, peer tokens of other seats, audience=='gm_only' chronicle entries, roll totals/breakdowns of hidden GM rolls, other seats' character notes. Phase 1 wire messages are additionally shaped by net_message.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "session", "seats", "entities", "chronicle_public", "my_seat_id", "my_character"],
+  "properties": {
+    "revision": { "type": "integer", "minimum": 0, "description": "Last GM seq applied. Gap -> RESYNC_REQUEST." },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "status", "active_map_token", "round_number", "turn_index", "combat_mode", "paused", "audio"],
+      "properties": {
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "paused", "completed"] },
+        "active_map_token": { "type": ["string", "null"] },
+        "round_number": { "type": "integer", "minimum": 0 },
+        "turn_index": { "type": "integer", "minimum": 0 },
+        "combat_mode": { "type": "boolean" },
+        "paused": { "type": "boolean", "description": "Mirror of GM pause for UI; server ALSO rejects intents independently." },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ambience_id", "master_volume"],
+          "properties": {
+            "ambience_id": { "type": ["string", "null"] },
+            "master_volume": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "seats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seat_id", "player_name", "character_id", "figurine_entity_id", "connected", "ready"],
+        "properties": {
+          "seat_id": { "type": "string" },
+          "player_name": { "type": "string" },
+          "character_id": { "type": ["string", "null"] },
+          "figurine_entity_id": { "type": ["string", "null"] },
+          "connected": { "type": "boolean" },
+          "ready": { "type": "boolean" }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_id", "kind", "name", "size_squares", "pos", "conditions", "hp_band"],
+        "properties": {
+          "entity_id": { "type": "string" },
+          "kind": { "type": "string", "enum": ["player", "npc", "creature", "loot_pile", "door", "hazard"] },
+          "name": { "type": "string" },
+          "size_squares": { "type": "integer", "enum": [1, 2, 3, 4] },
+          "pos": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+          },
+          "conditions": { "type": "array", "items": { "type": "string" } },
+          "hp_band": { "type": ["string", "null"], "enum": ["healthy", "bloodied", "critical", "down", null] },
+          "mini_texture": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_\\-./]+\\.png$" },
+          "public_loot_labels": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "chronicle_public": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "timestamp", "channel", "audience", "payload"],
+        "properties": {
+          "id": { "type": "string" },
+          "timestamp": { "type": "string" },
+          "channel": { "type": "string", "enum": ["story", "rolls", "combat", "table_talk"] },
+          "audience": { "const": "all" },
+          "payload": { "type": "object" }
+        }
+      }
+    },
+    "my_seat_id": { "type": "string" },
+    "my_character": {
+      "oneOf": [{ "type": "null" }, { "$ref": "character.schema.json" }],
+      "description": "ONLY the receiving seat's own character, delivered per-peer (never audience 'players')."
+    }
+  }
+}
