@@ -1,0 +1,40 @@
+TableChronicle - ScenarioRegistry update (branch: assistant/scenario-registry)
+============================================================================
+
+WHAT'S INSIDE (paths mirror your project layout):
+
+  godot/scripts/map/scenario_registry.gd    NEW  - ScenarioRegistry (14 themes)
+  godot/tests/test_scenario_registry.gd     NEW  - headless suite (~45 checks)
+  godot/docs/SCENARIO_REGISTRY.md           NEW  - coverage table, API, preload recipe
+
+Nothing is overwritten. Depends on DungeonMapGenerator + LanProjection, already on main.
+
+INSTALL: merge this branch into main (same PR flow as before), or copy the enclosed
+godot/ folder so it merges into your local godot/ folder.
+
+VERIFY (from the godot/ folder):
+  godot --headless --path . --import
+  godot --headless --path . -s res://tests/test_scenario_registry.gd
+  godot --headless --path . -s res://tests/test_dungeon_map_generator.gd
+  godot --headless --path . -s res://tests/test_map_canvas.gd
+
+SHA256 (exact bytes, UTF-8, LF):
+  bd7f21b64bd4705b212d60f7fb42de095f9253a0def98897f3ef80d2546ff057  godot/scripts/map/scenario_registry.gd
+  5ac6baf3b65a0f99e792aefed1f0b892e3519159e4d23d4182587d7037b62f04  godot/tests/test_scenario_registry.gd
+  8dffa71ebf2116288e21810ca32d2ea121c051bf0cad7040d5202abf72cc02b1  godot/docs/SCENARIO_REGISTRY.md
+
+FIXES vs the draft:
+  - castle -> castle_keep, arcane_sanctum -> wizard_tower (old ids kept as aliases);
+    added crypt + ship_deck so all 12 schema templates are reachable.
+  - 8 invented ambience loops replaced with the 5 real ASSET_LIST slots; the
+    aspirational names are preserved in 'ambience_planned'.
+  - sfx_rubble_shift (not one of the 22 SFX) -> sfx_thunder_crack.
+  - level_range '1-4' -> {min:1,max:4} (schema requires an object).
+  - per-theme lighting preset (schema-required block).
+  - deterministic derive_seed()/build_preload_set() instead of time-based seeds.
+  - apply_loot_tables() + npc_entity_seeds() actually wire the theme into the map.
+  - public_brief() for player-safe data; generator config carries no GM content.
+
+VALIDATION: pure logic ported to Python and checked against the real
+asset_manifest.json + map_state.schema.json: 31/31 checks passed.
+Run the GDScript suite once locally to confirm engine parse.
