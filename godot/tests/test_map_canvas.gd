@@ -56,7 +56,8 @@ func _tiles() -> Array:
 
 
 func _walkable_cell_near(c: Vector2i) -> Vector2i:
-	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1)]:
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1)]
+	for d in dirs:
 		var n: Vector2i = c + d
 		if _canvas._is_cell_in_map(n) and _canvas._is_walkable_tile(int(_tiles()[n.y][n.x])):
 			return n
@@ -161,8 +162,9 @@ func test_terrain_brush_and_undo() -> void:
 				break
 		if start != Vector2i(-1, -1):
 			break
-	var cells := [start]
-	for d in [Vector2i(1, 0), Vector2i(2, 0)]:
+	var cells: Array[Vector2i] = [start]
+	var steps: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
+	for d in steps:
 		var n: Vector2i = start + d
 		if int(t[n.y][n.x]) == 2:
 			cells.append(n)
