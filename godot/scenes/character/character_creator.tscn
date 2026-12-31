@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://b0chjkdds6xr1"]
 
-[ext_resource type="Script" path="res://scenes/character/character_creator.gd" id="1_creator"]
+[ext_resource type="Script" uid="uid://dkbv3svi07ckj" path="res://scenes/character/character_creator.gd" id="1_creator"]
 
 [node name="CharacterCreator" type="Control"]
 layout_mode = 3

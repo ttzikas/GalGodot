@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://basv6i46v2odr"]
 
-[ext_resource type="Script" path="res://scripts/ui/table_session.gd" id="1_ts"]
-[ext_resource type="Texture2D" path="res://assets/images/ui/ui_bg_main_menu.webp" id="2_bg"]
+[ext_resource type="Script" uid="uid://bgwvfakumqhb1" path="res://scripts/ui/table_session.gd" id="1_ts"]
+[ext_resource type="Texture2D" uid="uid://bmuhmp2nbhpr5" path="res://assets/images/ui/ui_bg_main_menu.webp" id="2_bg"]
 
 [node name="TableSession" type="Control"]
 layout_mode = 3
