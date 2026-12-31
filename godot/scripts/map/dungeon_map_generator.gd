@@ -32,6 +32,10 @@ extends RefCounted
 ##   - Spawn square kept plain flagstone; spawn-room brazier offset off the spawn square.
 ##   - Water is shallow/difficult but PASSABLE (blocks_movement=false in MapState), so
 ##     flooding a degree-2 corridor tile can never sever the map.
+##
+## GDScript 4.4 parse fixes:
+##   - var dirs: Array[Vector2i] instead of var dirs := [...] (prevents Variant inference)
+##   - int(...) cast on grid accesses (prevents horiz/vert inference errors)
 
 enum TileType {
 	VOID = 0,
@@ -454,6 +458,7 @@ static func _carve_maze(
 	grid[start.y][start.x] = TileType.FLOOR_STONE
 	region_grid[start.y][start.x] = region_id
 
+	# FIX: typed Array[Vector2i] prevents Variant inference on loop var
 	var dirs: Array[Vector2i] = [Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2), Vector2i(-2, 0)]
 	while not stack.is_empty():
 		var cell: Vector2i = stack.back()
@@ -491,6 +496,7 @@ static func _find_connectors(grid: Array, region_grid: Array, width: int, height
 
 static func _adjacent_regions(region_grid: Array, pos: Vector2i, width: int, height: int) -> Array[int]:
 	var found := {}
+	# FIX: typed Array[Vector2i] prevents Variant inference
 	var offsets: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for o in offsets:
 		var nx: int = pos.x + o.x
@@ -514,6 +520,7 @@ static func _find_root(parent: Dictionary, x: int) -> int:
 
 
 static func _is_valid_loop_connector(grid: Array, pos: Vector2i) -> bool:
+	# FIX: int(...) cast prevents horiz/vert inference errors
 	var horiz := int(grid[pos.y][pos.x - 1]) != TileType.WALL and int(grid[pos.y][pos.x + 1]) != TileType.WALL
 	var vert := int(grid[pos.y - 1][pos.x]) != TileType.WALL and int(grid[pos.y + 1][pos.x]) != TileType.WALL
 	return horiz != vert
@@ -521,111 +528,3 @@ static func _is_valid_loop_connector(grid: Array, pos: Vector2i) -> bool:
 
 ## In-place Fisher-Yates driven by the SEEDED rng (deterministic across runs/devices).
 static func _shuffle_seeded(arr: Array, rng: RandomNumberGenerator) -> void:
-	for i in range(arr.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var tmp = arr[i]
-		arr[i] = arr[j]
-		arr[j] = tmp
-
-
-## BFS farthest reachable walkable square from `origin` (guaranteed-connected exit).
-static func _farthest_walkable(grid: Array, width: int, height: int, origin: Vector2i) -> Vector2i:
-	var dist := {}
-	var queue: Array[Vector2i] = [origin]
-	dist["%d,%d" % [origin.x, origin.y]] = 0
-	var far := origin
-	var far_d := 0
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	while not queue.is_empty():
-		var cur: Vector2i = queue.pop_front()
-		var cd := int(dist["%d,%d" % [cur.x, cur.y]])
-		for d in dirs:
-			var nx: int = cur.x + d.x
-			var ny: int = cur.y + d.y
-			if nx < 0 or ny < 0 or nx >= width or ny >= height:
-				continue
-			var key := "%d,%d" % [nx, ny]
-			if dist.has(key) or not is_walkable(int(grid[ny][nx])):
-				continue
-			dist[key] = cd + 1
-			if cd + 1 > far_d:
-				far_d = cd + 1
-				far = Vector2i(nx, ny)
-			queue.append(Vector2i(nx, ny))
-	return far
-
-
-static func _build_room_mask(rooms: Array, width: int, height: int) -> Array:
-	var mask := _create_grid(width, height, false)
-	for room in rooms:
-		var inner: Rect2i = (room as Rect2i).grow(-1)
-		for y in range(inner.position.y, inner.position.y + inner.size.y):
-			for x in range(inner.position.x, inner.position.x + inner.size.x):
-				mask[y][x] = true
-	return mask
-
-
-static func _adjacent_to_door_or_stairs(grid: Array, x: int, y: int) -> bool:
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	for d in dirs:
-		var t := int(grid[y + d.y][x + d.x])
-		if t == TileType.DOOR or t == TileType.STAIRS_DOWN:
-			return true
-	return false
-
-
-static func _prune_dead_ends(
-	grid: Array,
-	room_mask: Array,
-	width: int,
-	height: int,
-	prune_ratio: float,
-	rng: RandomNumberGenerator
-) -> void:
-	var changed := true
-	while changed:
-		changed = false
-		for y in range(1, height - 1):
-			for x in range(1, width - 1):
-				if grid[y][x] != TileType.FLOOR_STONE:
-					continue
-				if room_mask[y][x]:
-					continue
-				# FIX: keep every door's and the stairs' approach tiles so pruning can
-				# never leave a door opening into solid wall or isolate the exit.
-				if _adjacent_to_door_or_stairs(grid, x, y):
-					continue
-				if _open_neighbor_count(grid, x, y) == 1 and rng.randf() < prune_ratio:
-					grid[y][x] = TileType.WALL
-					changed = true
-
-
-static func _collect_dead_ends(grid: Array, room_mask: Array, width: int, height: int) -> Array[Vector2i]:
-	var ends: Array[Vector2i] = []
-	for y in range(1, height - 1):
-		for x in range(1, width - 1):
-			if grid[y][x] != TileType.FLOOR_STONE:
-				continue
-			if room_mask[y][x]:
-				continue
-			if _open_neighbor_count(grid, x, y) == 1:
-				ends.append(Vector2i(x, y))
-	return ends
-
-
-static func _open_neighbor_count(grid: Array, x: int, y: int) -> int:
-	var count := 0
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	for d in dirs:
-		if is_walkable(int(grid[y + d.y][x + d.x])):
-			count += 1
-	return count
-
-
-static func _touches_floor_cluster_safe(grid: Array, x: int, y: int) -> bool:
-	return _open_neighbor_count(grid, x, y) >= 2
-
-
-static func _room_center(room: Rect2i) -> Vector2i:
-	var inner := room.grow(-1)
-	return Vector2i(inner.position.x + inner.size.x / 2, inner.position.y + inner.size.y / 2)
