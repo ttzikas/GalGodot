@@ -161,6 +161,7 @@ func _ready() -> void:
 
     var outer := VBoxContainer.new()
     outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
     scroll.add_child(outer)
 
     var header := HBoxContainer.new()
@@ -168,17 +169,23 @@ func _ready() -> void:
     outer.add_child(header)
     var back_btn := ThemeScript.make_iron_button("<  Main Menu")
     back_btn.custom_minimum_size = Vector2(170, 64)
+    back_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     back_btn.pressed.connect(_on_back_pressed)
     header.add_child(back_btn)
     header.add_child(ThemeScript.style_label(_make_label("Create a Character — 2024 Rules Validation", 30, ThemeScript.OXBLOOD, true), 30, ThemeScript.OXBLOOD, true))
 
-    var split := HBoxContainer.new()
+    # Phone-first layout (gap review fix): on narrow viewports stack the two
+    # columns vertically. The old always-HBox squeezed both columns at 720px,
+    # autowrap labels exploded in height and buttons stretched off screen.
+    var narrow := get_viewport_rect().size.x < 900.0
+    var split: BoxContainer = VBoxContainer.new() if narrow else HBoxContainer.new()
     split.add_theme_constant_override("separation", 18)
+    split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     outer.add_child(split)
 
     var left := VBoxContainer.new()
     left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    left.size_flags_stretch_ratio = 1.25
+    left.size_flags_stretch_ratio = 1.0 if narrow else 1.25
     split.add_child(left)
     var right := VBoxContainer.new()
     right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -395,11 +402,14 @@ func _build_save_panel(parent: VBoxContainer) -> void:
     col.add_child(_homebrew_check)
     _save_btn = ThemeScript.make_primary_button("Save Character")
     _save_btn.pressed.connect(_on_save_pressed)
+    _save_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     col.add_child(_save_btn)
     _ack_lbl = _make_label("homebrew_violations_ack: (none)", 16, ThemeScript.INK_MUTED)
     _ack_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     col.add_child(_ack_lbl)
     var back2 := ThemeScript.make_iron_button("Back to Main Menu")
+    back2.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    back2.custom_minimum_size = Vector2(0, 84)
     back2.pressed.connect(_on_back_pressed)
     col.add_child(back2)
 

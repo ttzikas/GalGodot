@@ -1,6 +1,6 @@
 class_name ScenarioRegistry
 extends RefCounted
-## Registry of pre-prepared D&D 5e (2024) scenario themes for TableChronicle.
+## Registry of the 12 D&D 5e (2024) scenario themes for TableChronicle.
 ## Maps scenario IDs to level ranges, hooks, ambience IDs, generator configs,
 ## customizable NPC seeds, encounter lists, and loot tables.
 ##
@@ -8,9 +8,9 @@ extends RefCounted
 ## player payload - use public_brief() for anything player-facing, and let
 ## LanProjection strip the rest.
 ##
-## Coverage: 14 themes covering all 12 `map_state.schema.json` scenario_template_id
-## values. `sewers` and `mountain_pass` are bonus themes that reuse the `dungeon`
-## and `cave` map templates respectively (see map_state_template).
+## Coverage: exactly 12 themes, one per `map_state.schema.json` scenario_template_id
+## value (ids match the enum 1:1). Legacy ids `castle`, `arcane_sanctum`, `sewers`
+## and `mountain_pass` resolve through ALIASES to their canonical theme.
 ##
 ## Fixes over the first draft (covered by tests/test_scenario_registry.gd):
 ##   - Schema alignment: "castle" -> "castle_keep", "arcane_sanctum" -> "wizard_tower"
@@ -57,7 +57,9 @@ const SFX_IDS := [
 ## Backward-compatible ids from the first draft.
 const ALIASES := {
 	"castle": "castle_keep",
-	"arcane_sanctum": "wizard_tower"
+	"arcane_sanctum": "wizard_tower",
+	"sewers": "dungeon",
+	"mountain_pass": "cave"
 }
 
 const FALLBACK_ID := "dungeon"
@@ -412,84 +414,6 @@ const SCENARIOS := {
 		"lighting": {
 			"ambient_darkness": 0.6,
 			"ambient_tint_hex": "#1c2620",
-			"firelight_glow": true
-		}
-	},
-	"sewers": {
-		"id": "sewers",
-		"title": "The Cistern Underbelly",
-		"level_range": {
-			"min": 1,
-			"max": 6
-		},
-		"map_state_template": "dungeon",
-		"ambience_id": "amb_dungeon_deep",
-		"ambience_planned": "amb_sewers_echo",
-		"combat_ambience_id": "amb_combat_tense",
-		"default_sfx": ["sfx_footsteps_stone", "sfx_door_creak", "sfx_goblin_growl"],
-		"description": "Brick aqueducts, sluice gates, maintenance alcoves, and smugglers' grates.",
-		"hooks": ["Contraband crates float past the grating stamped with noble crests.", "A sluice lock jams mid-cycle, threatening to flood the lower ward."],
-		"generator": {
-			"width_squares": 37,
-			"height_squares": 37,
-			"loop_chance": 0.28,
-			"moss_chance": 0.25,
-			"water_chance": 0.26,
-			"dead_end_prune_ratio": 0.3
-		},
-		"encounters": ["Wererat", "Otyugh", "Sewer Swarm"],
-		"npcs": [
-			{
-				"id": "npc_ratcatcher",
-				"name": "Pip Gutter",
-				"species": "Halfling",
-				"role": "Guide",
-				"attitude": "skittish"
-			}
-		],
-		"loot_table": ["loot_master_thieves_tools", "loot_smuggler_manifest", "loot_silver_coins"],
-		"lighting": {
-			"ambient_darkness": 0.88,
-			"ambient_tint_hex": "#1a2018",
-			"firelight_glow": true
-		}
-	},
-	"mountain_pass": {
-		"id": "mountain_pass",
-		"title": "Frostfang Switchbacks",
-		"level_range": {
-			"min": 4,
-			"max": 10
-		},
-		"map_state_template": "cave",
-		"ambience_id": "amb_forest_night",
-		"ambience_planned": "amb_mountain_gale",
-		"combat_ambience_id": "amb_combat_tense",
-		"default_sfx": ["sfx_wingbeats_heavy", "sfx_bow_draw", "sfx_shield_block"],
-		"description": "Narrow ledges, watch-shrines, avalanche rubble, and toll-bridge chokepoints.",
-		"hooks": ["Signal braziers on the ridge went dark one by one at sundown.", "An exiled clan demands a tribute before lowering the rope bridge."],
-		"generator": {
-			"width_squares": 39,
-			"height_squares": 33,
-			"loop_chance": 0.12,
-			"moss_chance": 0.05,
-			"water_chance": 0.04,
-			"dead_end_prune_ratio": 0.35
-		},
-		"encounters": ["Frost Giants' Hounds", "Orc Raiders", "Wyvern"],
-		"npcs": [
-			{
-				"id": "npc_beacon_keeper",
-				"name": "Hilda Crag",
-				"species": "Goliath",
-				"role": "Beacon Keeper",
-				"attitude": "loyal"
-			}
-		],
-		"loot_table": ["loot_winter_cloak", "loot_horn_of_valhalla_brass", "loot_gems_sapphire"],
-		"lighting": {
-			"ambient_darkness": 0.4,
-			"ambient_tint_hex": "#202836",
 			"firelight_glow": true
 		}
 	},

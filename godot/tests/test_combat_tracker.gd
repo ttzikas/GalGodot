@@ -8,7 +8,7 @@ const CT := preload("res://scripts/rules/combat_tracker.gd")
 var _passed := 0
 var _failed := 0
 var _events: Array = []
-var _tracker
+var _tracker: CT
 
 
 func _initialize() -> void:
@@ -219,7 +219,7 @@ func test_undo() -> void:
 	_tracker.start_combat([_pc("a", "A", 20)])
 	_tracker.apply_damage("a", 4)
 	_check(int(_tracker._find_combatant("a")["hp"]["current"]) == 6, "damage applied (10 -> 6)")
-	var ok := _tracker.undo()
+	var ok: bool = _tracker.undo()
 	_check(ok, "undo returns true with history")
 	_check(int(_tracker._find_combatant("a")["hp"]["current"]) == 10, "undo restores HP")
 	_new_tracker()

@@ -139,7 +139,7 @@ func _build_join_view(parent: VBoxContainer) -> void:
     _code_edit.add_theme_font_size_override("font_size", 34)
     _join_view.add_child(_code_edit)
 
-    _join_view.add_child(ThemeScript.style_label(_label("Manual IP:port fallback (optional — routers or 127.0.0.1:7777 same-PC tests)"), 19, ThemeScript.INK_MUTED))
+    _join_view.add_child(ThemeScript.style_label(_label("Manual IP:port (optional routing hint — the room code above is still required)"), 19, ThemeScript.INK_MUTED))
     _manual_edit = LineEdit.new()
     _manual_edit.custom_minimum_size = Vector2(0, 76)
     _manual_edit.placeholder_text = "192.168.x.x:7777 (blank = use code)"
