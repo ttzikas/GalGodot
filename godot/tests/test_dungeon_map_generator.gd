@@ -1,9 +1,11 @@
 extends SceneTree
-## Headless verification for DungeonMapGenerator (scripts/map/dungeon_map_generator.gd).
+## Headless verification for DungeonMapGenerator + MapState bridge + fog projection.
 ## Run from godot/:
 ##   godot --headless --path . -s res://tests/test_dungeon_map_generator.gd
 
 const Gen := preload("res://scripts/map/dungeon_map_generator.gd")
+const LanProj := preload("res://scripts/net/lan_projection.gd")
+const PacketPolicy := preload("res://networking/packet_policy.gd")
 
 var _passed := 0
 var _failed := 0
@@ -16,6 +18,9 @@ func _initialize() -> void:
 	test_connectivity_many_seeds()
 	test_topology_knobs()
 	test_terrain_and_entities()
+	test_player_projection_secrecy()
+	test_map_state_bridge()
+	_write_fixtures()
 	print("\nDungeonMapGenerator tests complete: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -35,7 +40,6 @@ func _tiles(map: Dictionary) -> Array:
 
 func _degree(grid: Array, x: int, y: int) -> int:
 	var n := 0
-	# FIX: typed Array[Vector2i] prevents Variant inference
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d in dirs:
 		if Gen.is_walkable(int(grid[y + d.y][x + d.x])):
@@ -58,7 +62,6 @@ func _reachable_ok(map: Dictionary) -> bool:
 	seen["%d,%d" % [spawn.x, spawn.y]] = true
 	while not stack.is_empty():
 		var cur: Vector2i = stack.pop_back()
-		# FIX: typed Array[Vector2i] prevents Variant inference
 		var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 		for d in dirs:
 			var nx: int = cur.x + d.x
@@ -112,6 +115,22 @@ func _cyclomatic(map: Dictionary) -> int:
 	return e_count - v_count + 1
 
 
+func _secret_keys(value: Variant) -> Array[String]:
+	var banned := ["gm_only", "stats", "seed", "procedural_seed", "generator",
+		"assigned_loot_ids", "dm_notes", "gm_title", "dm_hook_notes", "spawn_point"]
+	var found: Array[String] = []
+	if value is Dictionary:
+		var dict: Dictionary = value
+		for k in dict.keys():
+			if str(k).to_lower() in banned:
+				found.append(str(k))
+			found.append_array(_secret_keys(dict[k]))
+	elif value is Array:
+		for item in value:
+			found.append_array(_secret_keys(item))
+	return found
+
+
 func test_determinism() -> void:
 	var a := Gen.generate({"seed": 1234})
 	var b := Gen.generate({"seed": 1234})
@@ -127,7 +146,6 @@ func test_dimensions() -> void:
 
 
 func test_connectivity_many_seeds() -> void:
-	# FIX: typed arrays prevent Variant inference
 	var seeds: Array[int] = [1, 7, 42, 1234, 99999, 20261231]
 	var sizes: Array[Vector2i] = [Vector2i(19, 19), Vector2i(39, 39), Vector2i(61, 41)]
 	for sd in seeds:
@@ -199,3 +217,115 @@ func test_terrain_and_entities() -> void:
 	_check(rubble_ok, "rubble hazards carry difficult_terrain condition")
 	_check(assets_ok, "all entity figurines use res://assets/images/maps/dungeon/*.png")
 	_check(spawn_clear, "no brazier prop sits on the spawn square")
+
+
+func test_player_projection_secrecy() -> void:
+	var m := Gen.generate({"seed": 42})
+	var p := LanProj.project_map_for_players(m)
+	_check(_secret_keys(p).is_empty(), "player map carries no gm_only/stats/seed/generator/loot/spawn keys")
+	var loot_leak := false
+	for e in p["entities"]:
+		if str(e["kind"]) == "loot":
+			loot_leak = true
+	_check(not loot_leak, "hidden chests stripped from player projection")
+	var ent_policy_ok := true
+	for e in p["entities"]:
+		if not PacketPolicy.find_forbidden_keys(e).is_empty():
+			ent_policy_ok = false
+	_check(ent_policy_ok, "every projected entity passes PacketPolicy forbidden-key firewall")
+
+	var revealed := {}
+	for t in m["grid"]["revealed_tiles"]:
+		revealed[str(t)] = true
+	var gt := _tiles(m)
+	var pt: Array = p["grid"]["terrain_layers"]["tiles"]
+	var mask_ok := true
+	var preserved := 0
+	var w := int(m["grid"]["width_squares"])
+	var h := int(m["grid"]["height_squares"])
+	for y in range(h):
+		for x in range(w):
+			if revealed.has("%d,%d" % [x, y]):
+				if int(pt[y][x]) != int(gt[y][x]):
+					mask_ok = false
+				else:
+					preserved += 1
+			elif int(pt[y][x]) != 0:
+				mask_ok = false
+	_check(mask_ok and preserved == 25, "fog: 25 revealed tiles preserved, all unrevealed terrain masked to VOID")
+	_check(_count_tile(m, Gen.TileType.WALL) > 0 and int(gt[0][0]) == Gen.TileType.WALL,
+		"GM source map NOT mutated by projection")
+	var lights_ok := true
+	for l in p["grid"]["lights"]:
+		if not revealed.has("%d,%d" % [int(l["x"]), int(l["y"])]):
+			lights_ok = false
+	_check(lights_ok, "fog: only revealed brazier lights reach players")
+	_check((p["grid"]["lights"] as Array).size() < (m["grid"]["lights"] as Array).size(),
+		"at least one unrevealed brazier light withheld from players")
+
+	var m2 := m.duplicate(true)
+	m2["grid"]["fog_mode"] = "reveal_all"
+	var p2 := LanProj.project_map_for_players(m2)
+	_check(JSON.stringify(p2["grid"]["terrain_layers"]) == JSON.stringify(m["grid"]["terrain_layers"]),
+		"reveal_all passes full terrain through unmasked")
+
+
+func test_map_state_bridge() -> void:
+	var m := Gen.generate({"seed": 42, "scenario_id": "crypt"})
+	var ms := Gen.to_map_state(m, {"scenario_template_id": "crypt", "level_min": 1, "level_max": 3})
+	var required := ["map_id", "schema_version", "scenario_template_id", "public_title", "gm_title",
+		"level_range", "hook_public", "dm_hook_notes", "ambience", "lighting", "grid",
+		"generator", "terrain_layers", "dm_notes", "updated_at"]
+	var has_all := true
+	for k in required:
+		if not ms.has(k):
+			has_all = false
+	_check(has_all, "MapState has all 15 required schema keys")
+	_check(str(ms["schema_version"]) == "1.0.0", "schema_version == 1.0.0")
+	_check(str(ms["scenario_template_id"]) in Gen.SCENARIO_TEMPLATES, "scenario_template_id in schema enum")
+	_check(str(ms["generator"]["algorithm_id"]) == "rooms_corridors_loops_v1", "generator.algorithm_id matches schema const")
+	_check(int(ms["generator"]["procedural_seed"]) == 42, "procedural_seed preserved GM-side")
+	_check(int(ms["grid"]["render_scale_px_per_square"]) == 256, "render_scale_px_per_square == 256 (ASSET_LIST standard)")
+	_check(not ms.has("entities") and not ms.has("stats") and not ms["grid"].has("revealed_tiles"),
+		"MapState excludes entities/stats/revealed_tiles (additionalProperties:false)")
+	var lid := str(ms["grid"]["lights"][0]["light_id"])
+	_check(int(ms["grid"]["lights"][0]["radius_ft"]) == 20 and bool(ms["grid"]["lights"][0]["lit"]) and lid != "",
+		"schema lights: radius_ft=20 (4 squares x 5ft), lit=true, light_id set")
+	var cells: Array = ms["terrain_layers"][0]["cells"]
+	_check(cells.size() == int(ms["grid"]["width_squares"]) * int(ms["grid"]["height_squares"]),
+		"terrain layer emits one cell per grid square (no VOID)")
+	var flags_ok := true
+	var terrain_enum := ["floor_flagstone", "floor_moss", "wall_masonry", "water_shallow", "door", "rubble",
+		"stairs_down", "grass", "dirt", "wood_plank", "lava", "pit"]
+	for c in cells:
+		var tid := str(c["terrain_id"])
+		if not (tid in terrain_enum):
+			flags_ok = false
+		if not str(c["texture_path"]).begins_with("res://assets/images/"):
+			flags_ok = false
+		if tid == "wall_masonry" and not (bool(c["blocks_movement"]) and bool(c["blocks_sight"])):
+			flags_ok = false
+		if tid == "floor_moss" and not bool(c["difficult_terrain"]):
+			flags_ok = false
+		if tid == "water_shallow" and (not bool(c["difficult_terrain"]) or bool(c["blocks_movement"])):
+			flags_ok = false
+		if tid == "door" and (not bool(c["blocks_sight"]) or bool(c["blocks_movement"])):
+			flags_ok = false
+	_check(flags_ok, "terrain cells: valid enum ids, res:// textures, correct movement/sight/difficult flags")
+	_check(str(ms["map_id"]).length() >= 3 and str(ms["map_id"]).length() <= 64, "map_id length within 3..64")
+	_check(str(ms["updated_at"]).ends_with("Z"), "updated_at is UTC ISO-8601 (Z suffix)")
+	var fallback := Gen.to_map_state(Gen.generate({"seed": 1, "scenario_id": "dungeon_crypt"}))
+	_check(str(fallback["scenario_template_id"]) == "dungeon", "non-enum scenario_id falls back to 'dungeon' template")
+
+
+func _write_fixtures() -> void:
+	var m := Gen.generate({"seed": 42, "scenario_id": "crypt", "map_name": "Sunken Vaults"})
+	var ms := Gen.to_map_state(m, {"scenario_template_id": "crypt"})
+	var f := FileAccess.open("/tmp/tc_runtime_map.json", FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(m, "  "))
+		f.close()
+	var f2 := FileAccess.open("/tmp/tc_map_state.json", FileAccess.WRITE)
+	if f2:
+		f2.store_string(JSON.stringify(ms, "  "))
+		f2.close()
