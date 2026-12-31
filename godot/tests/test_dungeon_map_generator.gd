@@ -40,7 +40,8 @@ func _tiles(map: Dictionary) -> Array:
 
 func _degree(grid: Array, x: int, y: int) -> int:
 	var n := 0
-	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for d in dirs:
 		if Gen.is_walkable(int(grid[y + d.y][x + d.x])):
 			n += 1
 	return n
@@ -56,14 +57,15 @@ func _reachable_ok(map: Dictionary) -> bool:
 		for x in range(w):
 			if Gen.is_walkable(int(grid[y][x])):
 				total += 1
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var seen := {}
 	var stack: Array[Vector2i] = [spawn]
 	seen["%d,%d" % [spawn.x, spawn.y]] = true
 	while not stack.is_empty():
 		var cur: Vector2i = stack.pop_back()
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var nx := cur.x + d.x
-			var ny := cur.y + d.y
+		for d in dirs:
+			var nx: int = cur.x + d.x
+			var ny: int = cur.y + d.y
 			if nx < 0 or ny < 0 or nx >= w or ny >= h:
 				continue
 			var key := "%d,%d" % [nx, ny]
@@ -144,10 +146,12 @@ func test_dimensions() -> void:
 
 
 func test_connectivity_many_seeds() -> void:
-	for sd in [1, 7, 42, 1234, 99999, 20261231]:
-		for size in [[19, 19], [39, 39], [61, 41]]:
-			var m := Gen.generate({"seed": sd, "width_squares": size[0], "height_squares": size[1]})
-			var label := "seed %d %dx%d" % [sd, int(size[0]), int(size[1])]
+	var seeds: Array[int] = [1, 7, 42, 1234, 99999, 20261231]
+	var sizes: Array[Vector2i] = [Vector2i(19, 19), Vector2i(39, 39), Vector2i(61, 41)]
+	for sd in seeds:
+		for size in sizes:
+			var m := Gen.generate({"seed": sd, "width_squares": size.x, "height_squares": size.y})
+			var label := "seed %d %dx%d" % [sd, size.x, size.y]
 			_check(_reachable_ok(m), label + ": every walkable square reachable from spawn (no stranded region)")
 			_check(_doors_ok(m), label + ": no door opens into solid wall (prune fix)")
 			_check(_count_tile(m, Gen.TileType.STAIRS_DOWN) == 1, label + ": exactly one stairs-down tile")

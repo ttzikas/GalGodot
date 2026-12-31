@@ -145,7 +145,8 @@ func test_generator_config() -> void:
 	var no_seed := Reg.build_generator_config("tavern")
 	_check(not no_seed.has("seed"), "seed omitted when 0 (generator picks a time-based seed)")
 	var leaked: Array[String] = []
-	for k in ["hooks", "encounters", "npcs", "loot_table", "description"]:
+	var gm_keys: Array[String] = ["hooks", "encounters", "npcs", "loot_table", "description"]
+	for k in gm_keys:
 		if cfg.has(k):
 			leaked.append(k)
 	_check(leaked.is_empty(), "generator config carries no GM-only scenario content")
@@ -216,8 +217,8 @@ func test_build_map_all_themes() -> void:
 	var keep := Reg.build_map("castle", 31337)
 	_check(str(keep["map_state"]["scenario_template_id"]) == "castle_keep",
 		"legacy id 'castle' still yields a schema-valid castle_keep MapState")
-	var pass := Reg.build_map("mountain_pass", 31337)
-	_check(str(pass["map_state"]["scenario_template_id"]) == "cave",
+	var mp := Reg.build_map("mountain_pass", 31337)
+	_check(str(mp["map_state"]["scenario_template_id"]) == "cave",
 		"mountain_pass no longer silently degrades to the dungeon template")
 
 
