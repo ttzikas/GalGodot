@@ -780,7 +780,10 @@ func _codes_accepted(p: Dictionary) -> bool:
         for cand in candidate_codes:
             if str(cand.get("code", "")) == rc:
                 return true
-    return bool(p.get("manual_join", false))
+    # SECURITY: a client-supplied "manual_join" flag must NEVER bypass the code
+    # check. Manual IP:port is only a routing hint; a matching short code or
+    # 8-char join code is still required (gap review: wrong-code device joined by IP).
+    return false
 
 
 func _handle_set_ready(sender_id: int, ready_flag: bool) -> void:

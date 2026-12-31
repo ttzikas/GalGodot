@@ -5,9 +5,9 @@ GM-only catalogue of pre-prepared D&D 5e (2024) adventure themes. Feeds
 `CampaignState.preloaded_maps`.
 
 ## Coverage
-14 themes covering **all 12** `map_state.schema.json` `scenario_template_id` values.
-`sewers` and `mountain_pass` are bonus themes that reuse the `dungeon` and `cave`
-map templates (field `map_state_template`).
+Exactly **12 themes**, one per `map_state.schema.json` `scenario_template_id` values.
+Legacy ids `sewers` -> `dungeon` and `mountain_pass` -> `cave` resolve through ALIASES
+(kept so older saves/configs still load).
 
 | id | title | levels | map template | ambience (real slot) |
 |---|---|---|---|---|
@@ -20,13 +20,12 @@ map templates (field `map_state_template`).
 | `ruins` | Shattered Cloister | 3-9 | `ruins` | `amb_forest_night` |
 | `dragon_lair` | Caldera of Cinders | 10-18 | `dragon_lair` | `amb_dragon_lair` |
 | `swamp` | Blackwater Fen | 2-7 | `swamp` | `amb_forest_night` |
-| `sewers` | The Cistern Underbelly | 1-6 | `dungeon` | `amb_dungeon_deep` |
-| `mountain_pass` | Frostfang Switchbacks | 4-10 | `cave` | `amb_forest_night` |
 | `wizard_tower` | Orrery of Glass | 7-15 | `wizard_tower` | `amb_dungeon_deep` |
 | `crypt` | The Pale Reliquary | 3-10 | `crypt` | `amb_dungeon_deep` |
 | `ship_deck` | The Saltmarrow Prize | 2-9 | `ship_deck` | `amb_forest_night` |
 
-Aliases: `castle` -> `castle_keep`, `arcane_sanctum` -> `wizard_tower`.
+Aliases: `castle` -> `castle_keep`, `arcane_sanctum` -> `wizard_tower`,
+`sewers` -> `dungeon`, `mountain_pass` -> `cave`.
 
 ## Audio reality
 `ASSET_LIST.md` defines exactly **5 ambience loops** and **22 SFX**. Every

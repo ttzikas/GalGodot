@@ -36,7 +36,7 @@ func test_all_scenarios_valid() -> void:
 		for p in problems:
 			push_error("    " + p)
 	_check(problems.is_empty(), "validate() reports zero problems (31 checks: audio, schema, dims, lighting)")
-	_check(Reg.list_ids().size() == 14, "14 scenarios registered (12 schema templates + sewers + mountain_pass)")
+	_check(Reg.list_ids().size() == 12, "exactly 12 scenarios, ids aligned 1:1 with the schema enum")
 
 
 func test_schema_coverage() -> void:
@@ -51,7 +51,18 @@ func test_schema_coverage() -> void:
 	_check(Reg.schema_template_for("castle") == "castle_keep", "castle maps to schema castle_keep")
 	_check(Reg.schema_template_for("arcane_sanctum") == "wizard_tower", "sanctum maps to wizard_tower")
 	_check(Reg.schema_template_for("sewers") == "dungeon", "sewers reuses the dungeon map template")
-	_check(Reg.schema_template_for("mountain_pass") == "cave", "mountain_pass reuses the cave map template")
+	_check(Reg.schema_template_for("mountain_pass") == "cave", "mountain_pass alias resolves to cave")
+	_check(Reg.resolve_id("sewers") == "dungeon" and Reg.resolve_id("mountain_pass") == "cave",
+		"legacy sewers/mountain_pass ids resolve through aliases")
+	var id_set := {}
+	for id in Reg.list_ids():
+		id_set[id] = true
+	var one_to_one := true
+	for tmpl in Reg.SCHEMA_TEMPLATES:
+		if not id_set.has(tmpl):
+			one_to_one = false
+	_check(one_to_one and id_set.size() == Reg.SCHEMA_TEMPLATES.size(),
+		"scenario ids are exactly the 12 schema template ids")
 
 
 func test_generator_config() -> void:
